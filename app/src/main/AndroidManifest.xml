@@ -19,6 +19,8 @@
 
     <application
         android:label="Study You Bitch"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.StudyYouBitch">
 
         <activity

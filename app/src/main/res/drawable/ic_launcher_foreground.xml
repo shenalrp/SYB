@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon: a white open book. Drawn on a 108x108 grid; Android crops the outer edge,
+     so the book stays inside the middle (about 30 to 78). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Left page -->
+    <path
+        android:pathData="M54,41 C48,36 41,35 34,36 L34,70 C41,69 48,70 54,74 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Right page -->
+    <path
+        android:pathData="M54,41 C60,36 67,35 74,36 L74,70 C67,69 60,70 54,74 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Cover under the pages -->
+    <path
+        android:pathData="M30,40 L30,74 C39,73 47,74 54,78 C61,74 69,73 78,74 L78,40"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Text lines -->
+    <path
+        android:pathData="M39,46 C43,45.5 46,46 49,47.5 M39,53 C43,52.5 46,53 49,54.5 M39,60 C43,59.5 46,60 49,61.5 M59,47.5 C62,46 65,45.5 69,46 M59,54.5 C62,53 65,52.5 69,53 M59,61.5 C62,60 65,59.5 69,60"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+</vector>
