@@ -1,0 +1,211 @@
+package com.shenal.studyyoubitch
+
+import android.text.format.DateFormat
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+
+// Pirata One everywhere (Shenal's choice).
+val Pirata = FontFamily(Font(R.font.pirata_one))
+
+private val ICON_SIZE = 44.dp
+
+@Composable
+fun WhiteText(
+    text: String,
+    size: TextUnit,
+    modifier: Modifier = Modifier,
+    align: TextAlign = TextAlign.Center,
+) {
+    BasicText(
+        text = text,
+        modifier = modifier,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = TextStyle(color = Color.White, fontFamily = Pirata, fontSize = size, textAlign = align),
+    )
+}
+
+/** The whole home screen: two swipeable pages plus the bottom bar under both. */
+@Composable
+fun HomeScreen(
+    parentName: (Parent) -> String,
+    onParentTap: (Parent) -> Unit,
+    onParentLongPress: (Parent) -> Unit,
+) {
+    val pager = rememberPagerState(pageCount = { 2 })
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .systemBarsPadding()
+    ) {
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
+            if (page == 0) ScreenOne(parentName, onParentTap, onParentLongPress) else ScreenTwo()
+        }
+        AppRows(BOTTOM_BAR_APPS, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+    }
+}
+
+@Composable
+private fun ScreenOne(
+    parentName: (Parent) -> String,
+    onParentTap: (Parent) -> Unit,
+    onParentLongPress: (Parent) -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 24.dp)
+    ) {
+        ClockBlock()
+        // Whoop battery widget goes here (build step 4).
+        Spacer(Modifier.weight(1f))
+        ParentsRow(parentName, onParentTap, onParentLongPress)
+        // Calendar widget goes here (build step 4).
+        Spacer(Modifier.height(32.dp))
+        AppRows(SCREEN_ONE_APPS)
+    }
+}
+
+@Composable
+private fun ScreenTwo() {
+    // Widgets (step 4) and the search bar (step 3) will live here.
+    Box(Modifier.fillMaxSize())
+}
+
+/** Big clock, date, then Sri Lanka and Canada (Toronto) time. */
+@Composable
+private fun ClockBlock() {
+    val context = LocalContext.current
+    var now by remember { mutableStateOf(ZonedDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = ZonedDateTime.now()
+            delay(1000 - System.currentTimeMillis() % 1000) // tick on each new second
+        }
+    }
+    // Follows the phone's own 12/24-hour setting.
+    val is24 = DateFormat.is24HourFormat(context)
+    val big = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm")
+    val small = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a")
+    val date = DateTimeFormatter.ofPattern("EEEE, MMMM d")
+
+    val sriLanka = now.withZoneSameInstant(ZoneId.of("Asia/Colombo"))
+    val canada = now.withZoneSameInstant(ZoneId.of("America/Toronto"))
+
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        WhiteText(now.format(big), 72.sp)
+        WhiteText(now.format(date), 22.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            WhiteText("Sri Lanka  ${sriLanka.format(small)}", 18.sp)
+            WhiteText("Canada  ${canada.format(small)}", 18.sp)
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ParentsRow(
+    parentName: (Parent) -> String,
+    onTap: (Parent) -> Unit,
+    onLongPress: (Parent) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Parent.entries.forEach { p ->
+            WhiteText(
+                parentName(p),
+                28.sp,
+                Modifier
+                    .combinedClickable(
+                        interactionSource = null,
+                        indication = null,          // no tap ripple/animation
+                        onClick = { onTap(p) },
+                        onLongClick = { onLongPress(p) },
+                    )
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+            )
+        }
+    }
+}
+
+/** Rows of 5 white logos. Apps without a one-colour logo show their name for now. */
+@Composable
+private fun AppRows(packages: List<String>, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val sizePx = with(LocalDensity.current) { ICON_SIZE.roundToPx() }
+    val apps by produceState(initialValue = emptyList<LauncherApp>(), packages) {
+        value = withContext(Dispatchers.Default) {
+            packages.mapNotNull { loadApp(context, it, sizePx) }
+        }
+    }
+    Column(modifier.fillMaxWidth()) {
+        apps.chunked(5).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { app -> AppCell(app) { openApp(context, app.packageName) } }
+                repeat(5 - row.size) { Spacer(Modifier.weight(1f)) } // keep columns lined up
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.AppCell(app: LauncherApp, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .weight(1f)
+            .height(64.dp)
+            .clickable(interactionSource = null, indication = null, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (app.whiteLogo != null) {
+            Image(bitmap = app.whiteLogo, contentDescription = app.label, modifier = Modifier.size(ICON_SIZE))
+        } else {
+            WhiteText(app.label, 14.sp)
+        }
+    }
+}
