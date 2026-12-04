@@ -225,7 +225,7 @@ private fun ScreenTwo(widgets: WidgetUi) {
     }
 }
 
-/** Big clock, date, then Sri Lanka and Canada (Toronto) time. */
+/** Two big clocks side by side: Canada (Toronto) on the left, Sri Lanka (Colombo) on the right. */
 @Composable
 private fun ClockBlock() {
     val context = LocalContext.current
@@ -239,20 +239,21 @@ private fun ClockBlock() {
     // Follows the phone's own 12/24-hour setting.
     val is24 = DateFormat.is24HourFormat(context)
     val big = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm")
-    val small = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a")
     val date = DateTimeFormatter.ofPattern("EEEE, MMMM d")
 
-    val sriLanka = now.withZoneSameInstant(ZoneId.of("Asia/Colombo"))
-    val canada = now.withZoneSameInstant(ZoneId.of("America/Toronto"))
-
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        WhiteText(now.format(big), 72.sp)
-        WhiteText(now.format(date), 22.sp)
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            WhiteText("Canada: ${canada.format(small)}", 18.sp)
-            WhiteText("Sri Lanka: ${sriLanka.format(small)}", 18.sp)
+    @Composable
+    fun OneClock(zone: String, label: String, modifier: Modifier) {
+        val t = now.withZoneSameInstant(ZoneId.of(zone))
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            WhiteText(t.format(big), 60.sp)
+            WhiteText(t.format(date), 16.sp)
+            WhiteText(label, 16.sp)
         }
+    }
+
+    Row(Modifier.fillMaxWidth()) {
+        OneClock("America/Toronto", "Canada / Toronto", Modifier.weight(1f))
+        OneClock("Asia/Colombo", "Sri Lanka / Colombo", Modifier.weight(1f))
     }
 }
 
