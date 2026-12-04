@@ -22,6 +22,7 @@ class PhoneService : AccessibilityService() {
 
     private lateinit var store: BlockStore
     private lateinit var ui: BlockerUi
+    private lateinit var quiz: QuizUi
     private val handler = Handler(Looper.getMainLooper())
 
     /** The app currently on screen (package name). */
@@ -39,6 +40,7 @@ class PhoneService : AccessibilityService() {
         instance = this
         store = BlockStore(this)
         ui = BlockerUi(this)
+        quiz = QuizUi(this)
         broken = BrokenDetection(this)
         refresh() // e.g. after a reboot mid-session, bring the pill straight back
     }
@@ -120,15 +122,17 @@ class PhoneService : AccessibilityService() {
         val inBlockedApp = inBlockedThing()
 
         if (state is BlockState.InSession) {
+            quiz.hide()
             ui.hideBlock()
             ui.showPill() // everywhere, until the session ends
             startTicking()
         } else {
             ui.hidePill()
             if (inBlockedApp) {
-                ui.showBlock(state, onStart = ::startSession, onHome = ::goHome)
+                ui.showBlock(state, onStart = ::startSession, onHome = ::goHome, onEmergency = ::startQuiz)
                 startTicking() // keeps the "Next window in" countdown live
             } else {
+                quiz.hide() // left the blocked app (e.g. pressed Home) mid-quiz
                 ui.hideBlock()
             }
         }
@@ -137,6 +141,15 @@ class PhoneService : AccessibilityService() {
     private fun startSession() {
         store.startSession()
         refresh()
+    }
+
+    /** Emergency unlock: 5 questions on top of the block screen. Passing = a normal 5-minute
+     *  session (counts toward the 20, even past 20, and the 30-minute lockout follows). */
+    private fun startQuiz() {
+        quiz.show(
+            onPass = { quiz.hide(); startSession() },
+            onCancel = { quiz.hide() },
+        )
     }
 
     /** "Go back": leave a blocked app to the home screen; leave Shorts / a blocked site by going back. */
@@ -197,7 +210,7 @@ class PhoneService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         handler.removeCallbacks(tick)
         ticking = false
-        if (::ui.isInitialized) { ui.hidePill(); ui.hideBlock() }
+        if (::ui.isInitialized) { ui.hidePill(); ui.hideBlock(); quiz.hide() }
         instance = null
         return super.onUnbind(intent)
     }

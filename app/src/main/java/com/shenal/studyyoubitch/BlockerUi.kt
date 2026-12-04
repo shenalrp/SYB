@@ -32,11 +32,12 @@ class BlockerUi(private val context: Context) {
     private var line2: TextView? = null
     private var startButton: TextView? = null
     private var homeButton: TextView? = null
+    private var emergencyButton: TextView? = null
 
     val isBlockShowing get() = blockView != null
 
     /** Shows (or updates) the black block screen for [state]. */
-    fun showBlock(state: BlockState, onStart: () -> Unit, onHome: () -> Unit) {
+    fun showBlock(state: BlockState, onStart: () -> Unit, onHome: () -> Unit, onEmergency: () -> Unit) {
         if (blockView == null) createBlock()
         val now = System.currentTimeMillis()
         val max = BlockRules.SESSIONS_PER_DAY
@@ -46,6 +47,7 @@ class BlockerUi(private val context: Context) {
                 line1!!.text = "5 minutes"
                 line2!!.text = "${state.used} of $max sessions used today"
                 startButton!!.visibility = View.VISIBLE
+                emergencyButton!!.visibility = View.GONE
                 homeButton!!.text = "Go back"
             }
             is BlockState.LockedOut -> {
@@ -53,6 +55,7 @@ class BlockerUi(private val context: Context) {
                 line1!!.text = "Next window in ${mmss(state.until - now)}"
                 line2!!.text = "${state.used} of $max sessions used today"
                 startButton!!.visibility = View.GONE
+                emergencyButton!!.visibility = View.VISIBLE
                 homeButton!!.text = "Go home"
             }
             is BlockState.AllUsed -> {
@@ -60,12 +63,14 @@ class BlockerUi(private val context: Context) {
                 line1!!.text = "${state.used} of $max used. Unlocks at midnight"
                 line2!!.text = ""
                 startButton!!.visibility = View.GONE
+                emergencyButton!!.visibility = View.VISIBLE
                 homeButton!!.text = "Go home"
             }
             is BlockState.InSession -> { hideBlock(); return }
         }
         startButton!!.setOnClickListener { onStart() }
         homeButton!!.setOnClickListener { onHome() }
+        emergencyButton!!.setOnClickListener { onEmergency() }
     }
 
     fun hideBlock() {
@@ -90,6 +95,11 @@ class BlockerUi(private val context: Context) {
             setPadding((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), (12 * dp).toInt())
         }
         homeButton = text(20f)
+        emergencyButton = text(22f).apply {
+            text = "Emergency unlock"
+            background = outline()
+            setPadding((28 * dp).toInt(), (10 * dp).toInt(), (28 * dp).toInt(), (10 * dp).toInt())
+        }
         val view = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -99,7 +109,8 @@ class BlockerUi(private val context: Context) {
             val wrap = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
             )
-            addView(spacer(32)); addView(startButton, wrap); addView(spacer(16)); addView(homeButton, wrap)
+            addView(spacer(32)); addView(startButton, wrap); addView(emergencyButton, wrap)
+            addView(spacer(16)); addView(homeButton, wrap)
         }
         wm.addView(view, WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,

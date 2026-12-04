@@ -1,0 +1,1466 @@
+# ============================================================
+#  STUDY YOU BITCH - emergency unlock question bank
+# ============================================================
+#  How this file works (you can edit it any time, no rebuild):
+#   - Lines starting with # are notes. The app ignores them.
+#   - [Topic name] starts a new topic.
+#   - Q: is the question.
+#   - Then exactly 5 answers:
+#       * in front of the ONE right answer
+#       - in front of the 4 wrong answers
+#   - The app mixes up the order of the answers, so the right one
+#     can be anywhere in the list here.
+#   - To switch a whole topic off, put OFF in front of its name,
+#     like this:  [OFF PCS211 Statics]
+#   - A question with a mistake in it (not 5 answers, or not exactly
+#     one *) is skipped, so a typo never breaks the unlock.
+# ============================================================
+
+
+[MTH140 Limits]
+
+Q: lim (x→0) of sin(x) / x = ?
+* 1
+- 0
+- ∞
+- Does not exist
+- π
+
+Q: lim (x→∞) of 1/x = ?
+* 0
+- 1
+- ∞
+- −∞
+- Does not exist
+
+Q: lim (x→2) of (x² − 4) / (x − 2) = ?
+* 4
+- 0
+- 2
+- ∞
+- Does not exist
+
+Q: lim (x→0) of (1 − cos x) / x = ?
+* 0
+- 1
+- ½
+- ∞
+- Does not exist
+
+Q: lim (x→0) of (e^x − 1) / x = ?
+* 1
+- 0
+- e
+- ∞
+- Does not exist
+
+Q: lim (x→∞) of (3x² + 1) / (x² − 5) = ?
+* 3
+- 0
+- 1
+- ∞
+- −1/5
+
+Q: lim (x→0⁺) of ln x = ?
+* −∞
+- 0
+- 1
+- ∞
+- e
+
+Q: f is continuous at x = a when:
+* lim (x→a) f(x) = f(a)
+- f(a) = 0
+- f'(a) = 0
+- f(a) is defined, nothing else needed
+- lim (x→a) f(x) = ∞
+
+Q: Squeeze theorem: g(x) ≤ f(x) ≤ h(x) and lim g = lim h = L. Then lim f = ?
+* L
+- 0
+- 2L
+- Not enough information
+- Does not exist
+
+Q: The one-sided limits at x = a are 2 (left) and 5 (right). lim (x→a) f(x) = ?
+* Does not exist
+- 2
+- 5
+- 3.5
+- 7
+
+
+[MTH140 Derivatives]
+
+Q: d/dx (sin x) = ?
+* cos x
+- −cos x
+- −sin x
+- sec² x
+- tan x
+
+Q: d/dx (cos x) = ?
+* −sin x
+- sin x
+- −cos x
+- cos x
+- sec x tan x
+
+Q: d/dx (tan x) = ?
+* sec² x
+- csc² x
+- −csc² x
+- sec x tan x
+- cot x
+
+Q: d/dx (sec x) = ?
+* sec x tan x
+- sec² x
+- −csc x cot x
+- tan² x
+- csc x
+
+Q: d/dx (csc x) = ?
+* −csc x cot x
+- csc x cot x
+- −csc² x
+- sec x tan x
+- −cot² x
+
+Q: d/dx (cot x) = ?
+* −csc² x
+- csc² x
+- sec² x
+- −sec² x
+- −csc x cot x
+
+Q: d/dx (e^x) = ?
+* e^x
+- x·e^(x−1)
+- e^(x+1)
+- ln x
+- 1/x
+
+Q: d/dx (ln x) = ?
+* 1/x
+- ln x
+- e^x
+- −1/x²
+- x ln x − x
+
+Q: d/dx (a^x) = ?
+* a^x · ln a
+- x · a^(x−1)
+- a^x
+- a^x / ln a
+- ln a
+
+Q: d/dx (log_a x) = ?
+* 1 / (x ln a)
+- ln a / x
+- 1/x
+- a/x
+- x ln a
+
+Q: d/dx (x^n) = ?
+* n·x^(n−1)
+- x^(n+1) / (n+1)
+- n·x^n
+- x^(n−1)
+- (n−1)·x^n
+
+Q: d/dx (√x) = ?
+* 1 / (2√x)
+- 2√x
+- √x / 2
+- −1 / (2√x)
+- 1 / √x
+
+Q: d/dx (1/x) = ?
+* −1/x²
+- 1/x²
+- ln x
+- −1/x
+- 1/(2x)
+
+Q: d/dx (5) = ?
+* 0
+- 5
+- 1
+- 5x
+- Undefined
+
+Q: d/dx (arcsin x) = ?
+* 1 / √(1 − x²)
+- −1 / √(1 − x²)
+- 1 / (1 + x²)
+- 1 / √(x² − 1)
+- cos x
+
+Q: d/dx (arccos x) = ?
+* −1 / √(1 − x²)
+- 1 / √(1 − x²)
+- −1 / (1 + x²)
+- sin x
+- 1 / (1 − x²)
+
+Q: d/dx (arctan x) = ?
+* 1 / (1 + x²)
+- −1 / (1 + x²)
+- 1 / √(1 − x²)
+- sec² x
+- 1 / (1 − x²)
+
+Q: d/dx (sinh x) = ?
+* cosh x
+- −cosh x
+- sinh x
+- −sinh x
+- sech² x
+
+Q: d/dx (cosh x) = ?
+* sinh x
+- −sinh x
+- cosh x
+- −cosh x
+- tanh x
+
+Q: d/dx (tanh x) = ?
+* sech² x
+- sec² x
+- −sech² x
+- csch² x
+- cosh² x
+
+Q: Product rule: (f·g)' = ?
+* f'g + fg'
+- f'g'
+- f'g − fg'
+- (f'g − fg') / g²
+- f' + g'
+
+Q: Quotient rule: (f/g)' = ?
+* (f'g − fg') / g²
+- (fg' − f'g) / g²
+- f' / g'
+- (f'g + fg') / g²
+- (f'g − fg') / g
+
+Q: Chain rule: d/dx f(g(x)) = ?
+* f'(g(x)) · g'(x)
+- f'(x) · g'(x)
+- f'(g'(x))
+- f(g'(x)) · g'(x)
+- f'(g(x))
+
+Q: d/dx sin(3x) = ?
+* 3 cos(3x)
+- cos(3x)
+- −3 cos(3x)
+- 3 sin(3x)
+- cos(3x) / 3
+
+Q: d/dx e^(2x) = ?
+* 2e^(2x)
+- e^(2x)
+- e^(2x) / 2
+- 2x·e^(2x−1)
+- 2e^x
+
+Q: d/dx ln(x² + 1) = ?
+* 2x / (x² + 1)
+- 1 / (x² + 1)
+- x / (x² + 1)
+- 2 / (x² + 1)
+- 2x · ln(x² + 1)
+
+Q: d/dx (x ln x) = ?
+* ln x + 1
+- 1/x
+- ln x
+- x + ln x
+- 1
+
+Q: The derivative f'(a) is the slope of the:
+* Tangent line at x = a
+- Secant line from 0 to a
+- Normal line at x = a
+- Area under the curve up to a
+- x-axis
+
+Q: Limit definition: f'(x) = lim (h→0) of ?
+* [f(x+h) − f(x)] / h
+- [f(x+h) + f(x)] / h
+- [f(x) − f(h)] / h
+- [f(x+h) − f(x)] · h
+- f(x+h) / h
+
+Q: Implicit: x² + y² = 25. dy/dx = ?
+* −x/y
+- x/y
+- −y/x
+- y/x
+- 2x + 2y
+
+Q: d/dx (x^x) = ?   (log differentiation)
+* x^x · (ln x + 1)
+- x · x^(x−1)
+- x^x · ln x
+- x^x
+- ln x + 1
+
+Q: If f(x) = x², what is f'(3)?
+* 6
+- 9
+- 3
+- 2
+- 18
+
+
+[MTH140 Applications of Derivatives]
+
+Q: c is a critical point of f when:
+* f'(c) = 0 or f'(c) does not exist
+- f(c) = 0
+- f''(c) = 0
+- f'(c) > 0
+- f(c) is the biggest value
+
+Q: f'(x) > 0 on an interval means f is:
+* Increasing
+- Decreasing
+- Concave up
+- Concave down
+- Constant
+
+Q: f''(x) > 0 on an interval means f is:
+* Concave up
+- Concave down
+- Increasing
+- Decreasing
+- Constant
+
+Q: f'(c) = 0 and f''(c) < 0. Then f has a:
+* Local maximum at c
+- Local minimum at c
+- Inflection point at c
+- Vertical asymptote at c
+- Zero at c
+
+Q: f'(c) = 0 and f''(c) > 0. Then f has a:
+* Local minimum at c
+- Local maximum at c
+- Inflection point at c
+- Vertical asymptote at c
+- Zero at c
+
+Q: f'(c) = 0 and f''(c) = 0. The second derivative test says:
+* No conclusion (use the first derivative test)
+- Local maximum
+- Local minimum
+- Always an inflection point
+- f is constant
+
+Q: An inflection point is where:
+* Concavity changes
+- f'(x) = 0
+- f has a maximum
+- f is undefined
+- The slope is 1
+
+Q: L'Hôpital's rule can be used directly on which forms?
+* 0/0 or ∞/∞
+- 1/0
+- 0/5
+- 5/0
+- Any fraction
+
+Q: Mean Value Theorem: there is a c in (a, b) with f'(c) = ?
+* [f(b) − f(a)] / (b − a)
+- 0
+- f(b) − f(a)
+- [f(b) + f(a)] / 2
+- (b − a) / [f(b) − f(a)]
+
+Q: Rolle's Theorem: if f(a) = f(b), then some c in (a, b) has:
+* f'(c) = 0
+- f(c) = 0
+- f''(c) = 0
+- f'(c) = 1
+- f(c) = f(a) + 1
+
+Q: Newton's method: x(n+1) = ?
+* x(n) − f(x(n)) / f'(x(n))
+- x(n) + f(x(n)) / f'(x(n))
+- x(n) − f'(x(n)) / f(x(n))
+- x(n) − f(x(n))
+- f(x(n)) / f'(x(n))
+
+Q: Linear approximation of f near x = a: L(x) = ?
+* f(a) + f'(a)(x − a)
+- f(a) + f(x)(x − a)
+- f'(a)(x − a)
+- f(a) − f'(a)(x − a)
+- f'(a) + f(a)(x − a)
+
+Q: On a closed interval [a, b], the absolute max and min of a continuous f are found at:
+* Critical points and the endpoints
+- Only the endpoints
+- Only critical points
+- Only where f(x) = 0
+- Only inflection points
+
+Q: Horizontal asymptote of y = (2x + 1) / (x − 3)?
+* y = 2
+- y = 3
+- y = 0
+- y = 1/3
+- x = 3
+
+Q: Vertical asymptote of y = (2x + 1) / (x − 3)?
+* x = 3
+- x = −3
+- x = 2
+- y = 2
+- x = −1/2
+
+
+[MTH140 Integration]
+
+Q: ∫ x^n dx  (n ≠ −1) = ?
+* x^(n+1) / (n+1) + C
+- n·x^(n−1) + C
+- x^(n+1) + C
+- x^n / n + C
+- ln|x| + C
+
+Q: ∫ (1/x) dx = ?
+* ln|x| + C
+- −1/x² + C
+- 1/x² + C
+- e^x + C
+- x + C
+
+Q: ∫ e^x dx = ?
+* e^x + C
+- x·e^x + C
+- e^(x+1) / (x+1) + C
+- ln x + C
+- e^x / x + C
+
+Q: ∫ cos x dx = ?
+* sin x + C
+- −sin x + C
+- cos x + C
+- −cos x + C
+- tan x + C
+
+Q: ∫ sin x dx = ?
+* −cos x + C
+- cos x + C
+- −sin x + C
+- sin x + C
+- sec x + C
+
+Q: ∫ sec² x dx = ?
+* tan x + C
+- sec x + C
+- sec x tan x + C
+- cot x + C
+- −tan x + C
+
+Q: ∫ sec x tan x dx = ?
+* sec x + C
+- tan x + C
+- sec² x + C
+- −csc x + C
+- ln|sec x| + C
+
+Q: ∫ csc² x dx = ?
+* −cot x + C
+- cot x + C
+- tan x + C
+- −csc x + C
+- csc x cot x + C
+
+Q: ∫ 1 / (1 + x²) dx = ?
+* arctan x + C
+- arcsin x + C
+- ln(1 + x²) + C
+- −arctan x + C
+- arcsec x + C
+
+Q: ∫ 1 / √(1 − x²) dx = ?
+* arcsin x + C
+- arctan x + C
+- ln|1 − x²| + C
+- √(1 − x²) + C
+- arcsec x + C
+
+Q: ∫ a^x dx = ?
+* a^x / ln a + C
+- a^x · ln a + C
+- a^(x+1) / (x+1) + C
+- a^x + C
+- x·a^(x−1) + C
+
+Q: ∫ tan x dx = ?
+* ln|sec x| + C
+- sec² x + C
+- ln|cos x| + C
+- ln|sin x| + C
+- tan² x / 2 + C
+
+Q: ∫ cosh x dx = ?
+* sinh x + C
+- −sinh x + C
+- cosh x + C
+- tanh x + C
+- −cosh x + C
+
+Q: ∫ from 0 to 1 of x dx = ?
+* 1/2
+- 1
+- 0
+- 2
+- 1/3
+
+Q: ∫ from 0 to 1 of x² dx = ?
+* 1/3
+- 1/2
+- 1
+- 2/3
+- 3
+
+Q: ∫ from 0 to π of sin x dx = ?
+* 2
+- 0
+- 1
+- −2
+- π
+
+Q: ∫ from a to a of f(x) dx = ?
+* 0
+- f(a)
+- 2f(a)
+- a
+- Undefined
+
+Q: ∫ from b to a of f(x) dx = ?
+* −∫ from a to b of f(x) dx
+- ∫ from a to b of f(x) dx
+- 0
+- f(a) − f(b)
+- 2∫ from a to b of f(x) dx
+
+Q: f is an ODD function. ∫ from −a to a of f(x) dx = ?
+* 0
+- 2∫ from 0 to a of f(x) dx
+- f(a)
+- 2a
+- a²
+
+Q: FTC part 1: d/dx of ∫ from a to x of f(t) dt = ?
+* f(x)
+- f(a)
+- F(x)
+- f'(x)
+- f(x) − f(a)
+
+Q: FTC part 2: ∫ from a to b of f(x) dx = ?   (F' = f)
+* F(b) − F(a)
+- F(a) − F(b)
+- f(b) − f(a)
+- F(b) + F(a)
+- F'(b) − F'(a)
+
+Q: ∫ 2x cos(x²) dx = ?
+* sin(x²) + C
+- cos(x²) + C
+- 2 sin(x²) + C
+- −sin(x²) + C
+- x² sin(x²) + C
+
+Q: ∫ cos(2x) dx = ?
+* ½ sin(2x) + C
+- 2 sin(2x) + C
+- sin(2x) + C
+- −½ sin(2x) + C
+- −2 sin(2x) + C
+
+Q: ∫ e^(3x) dx = ?
+* (1/3) e^(3x) + C
+- 3e^(3x) + C
+- e^(3x) + C
+- (1/4) e^(4x) + C
+- 3x·e^(3x) + C
+
+Q: Riemann sum with n equal pieces on [a, b]: Δx = ?
+* (b − a) / n
+- (a − b) / n
+- n / (b − a)
+- (b − a) · n
+- b − a
+
+Q: Average value of f on [a, b] = ?
+* (1 / (b − a)) · ∫ from a to b of f(x) dx
+- ∫ from a to b of f(x) dx
+- [f(a) + f(b)] / 2
+- (b − a) · ∫ from a to b of f(x) dx
+- f((a + b) / 2)
+
+
+[MTH140 Applications of Integration]
+
+Q: Area between y = f(x) (top) and y = g(x) (bottom) from a to b:
+* ∫ from a to b of [f(x) − g(x)] dx
+- ∫ from a to b of [g(x) − f(x)] dx
+- ∫ from a to b of [f(x) + g(x)] dx
+- ∫ from a to b of f(x)·g(x) dx
+- ∫ from a to b of [f(x) − g(x)]² dx
+
+Q: Disk method, spin y = f(x) around the x-axis. V = ?
+* ∫ π [f(x)]² dx
+- ∫ 2πx f(x) dx
+- ∫ [f(x)]² dx
+- ∫ π f(x) dx
+- ∫ 2π f(x) dx
+
+Q: Washer method (outer radius R, inner radius r). V = ?
+* ∫ π (R² − r²) dx
+- ∫ π (R − r)² dx
+- ∫ 2π (R − r) dx
+- ∫ π (R + r)² dx
+- ∫ (R² − r²) dx
+
+Q: Shell method, spin y = f(x) around the y-axis. V = ?
+* ∫ 2πx f(x) dx
+- ∫ π [f(x)]² dx
+- ∫ 2π f(x) dx
+- ∫ π x² f(x) dx
+- ∫ πx f(x) dx
+
+Q: Exponential growth y = y₀e^(kt). Doubling time = ?
+* ln 2 / k
+- k / ln 2
+- 2 / k
+- ln k / 2
+- e^(2k)
+
+Q: Exponential decay y = y₀e^(−kt). Half-life = ?
+* ln 2 / k
+- k / ln 2
+- 1 / (2k)
+- ln(½) · k
+- 2k
+
+
+[PCS211 Units and Measurement]
+
+Q: SI unit of force?
+* Newton (N)
+- Joule (J)
+- Watt (W)
+- Pascal (Pa)
+- Kilogram (kg)
+
+Q: 1 N = ?
+* 1 kg·m/s²
+- 1 kg·m/s
+- 1 kg·m²/s²
+- 1 kg/s²
+- 1 kg·m²/s
+
+Q: 1 J = ?
+* 1 kg·m²/s²
+- 1 kg·m/s²
+- 1 kg·m/s
+- 1 kg·m²/s³
+- 1 N/m
+
+Q: 1 W = ?
+* 1 J/s
+- 1 J·s
+- 1 N·m
+- 1 N/s
+- 1 kg·m/s
+
+Q: SI unit of momentum?
+* kg·m/s
+- kg·m/s²
+- N·m
+- J/s
+- kg·m²/s
+
+Q: SI unit of torque?
+* N·m
+- N/m
+- J/s
+- kg·m/s
+- N·s
+
+Q: Dimensions of acceleration?
+* L / T²
+- L / T
+- L · T²
+- M · L / T²
+- T / L²
+
+Q: Dimensions of force?
+* M · L / T²
+- M · L² / T²
+- M · L / T
+- L / T²
+- M / T²
+
+Q: How many significant figures in 0.00450?
+* 3
+- 2
+- 4
+- 5
+- 6
+
+Q: 2.5 × 3.14159 should be written with how many significant figures?
+* 2
+- 3
+- 5
+- 6
+- 1
+
+Q: 36 km/h = ? m/s
+* 10
+- 3.6
+- 36
+- 100
+- 1
+
+Q: In the US (FPS) system, the unit of MASS is the:
+* Slug
+- Pound (lb)
+- Foot
+- Kip
+- Ounce-force
+
+Q: Multiplying two measured numbers: the percent uncertainties:
+* Add
+- Multiply
+- Subtract
+- Cancel out
+- Stay the same as the bigger one
+
+
+[PCS211 Vectors]
+
+Q: Magnitude of the vector (3, 4)?
+* 5
+- 7
+- 1
+- 12
+- 25
+
+Q: A at angle θ from the +x axis. Its x-component = ?
+* A cos θ
+- A sin θ
+- A tan θ
+- A / cos θ
+- θ / A
+
+Q: A at angle θ from the +x axis. Its y-component = ?
+* A sin θ
+- A cos θ
+- A tan θ
+- A / sin θ
+- A − θ
+
+Q: Dot product A · B = ?
+* AB cos θ
+- AB sin θ
+- AB tan θ
+- A + B
+- AB
+
+Q: Size of the cross product |A × B| = ?
+* AB sin θ
+- AB cos θ
+- AB tan θ
+- A + B
+- 0
+
+Q: A and B are perpendicular. A · B = ?
+* 0
+- AB
+- 1
+- −AB
+- A + B
+
+Q: î × ĵ = ?
+* k̂
+- −k̂
+- 0
+- 1
+- î
+
+Q: î · î = ?
+* 1
+- 0
+- î
+- k̂
+- −1
+
+Q: The unit vector in the direction of A is:
+* A / |A|
+- |A| · A
+- A − |A|
+- 1 / A
+- A²
+
+Q: Direction (from +x axis) of the vector (−1, 1)?
+* 135°
+- 45°
+- −45°
+- 225°
+- 315°
+
+
+[PCS211 Motion in 1D and 2D]
+
+Q: Constant acceleration: v = ?
+* v₀ + at
+- v₀ + ½at²
+- v₀t + ½at²
+- v₀ − at²
+- at²
+
+Q: Constant acceleration: x = ?
+* x₀ + v₀t + ½at²
+- x₀ + v₀t + at²
+- x₀ + ½v₀t + at
+- x₀ + v₀ + at
+- v₀t − ½at
+
+Q: Constant acceleration, no time: v² = ?
+* v₀² + 2aΔx
+- v₀² + aΔx
+- v₀² + 2at
+- 2aΔx − v₀²
+- v₀ + 2aΔx
+
+Q: Slope of a position-time (x-t) graph = ?
+* Velocity
+- Acceleration
+- Displacement
+- Force
+- Jerk
+
+Q: Slope of a velocity-time (v-t) graph = ?
+* Acceleration
+- Velocity
+- Displacement
+- Force
+- Distance
+
+Q: Area under a velocity-time (v-t) graph = ?
+* Displacement
+- Acceleration
+- Velocity
+- Force
+- Momentum
+
+Q: A ball is thrown straight up. At the very top, its acceleration is:
+* 9.8 m/s² downward
+- 0
+- 9.8 m/s² upward
+- Depends on its mass
+- Depends on how hard it was thrown
+
+Q: A rock is dropped from rest. Speed after 2.0 s?  (g = 9.8 m/s²)
+* 19.6 m/s
+- 9.8 m/s
+- 4.9 m/s
+- 39.2 m/s
+- 2.0 m/s
+
+Q: A rock is dropped from rest. How far does it fall in 1.0 s?  (g = 9.8 m/s²)
+* 4.9 m
+- 9.8 m
+- 19.6 m
+- 2.45 m
+- 1.0 m
+
+Q: Projectile (no air): horizontal acceleration = ?
+* 0
+- 9.8 m/s²
+- −9.8 m/s²
+- v₀ cos θ
+- Depends on the angle
+
+Q: Projectile on level ground: range R = ?
+* v₀² sin(2θ) / g
+- v₀² sin θ / g
+- v₀ sin(2θ) / g
+- v₀² cos θ / g
+- 2v₀ sin θ / g
+
+Q: Launch angle for the longest range on level ground (no air)?
+* 45°
+- 30°
+- 60°
+- 90°
+- 0°
+
+Q: Projectile: maximum height H = ?
+* v₀² sin² θ / (2g)
+- v₀² sin(2θ) / g
+- v₀ sin θ / g
+- v₀² / g
+- 2v₀ sin θ / g
+
+Q: Projectile on level ground: time of flight = ?
+* 2v₀ sin θ / g
+- v₀ sin θ / g
+- 2v₀ cos θ / g
+- v₀² sin(2θ) / g
+- v₀ / g
+
+
+[PCS211 Newton's Laws and Friction]
+
+Q: Newton's second law:
+* ΣF = ma
+- F = mv
+- F = ½mv²
+- F = mg always
+- ΣF = 0 always
+
+Q: An object moves at constant velocity. The net force on it is:
+* Zero
+- In the direction of motion
+- Opposite the motion
+- Equal to its weight
+- mv
+
+Q: Newton's 3rd law force pairs act on:
+* Different objects
+- The same object
+- Only objects at rest
+- Only touching objects
+- Only moving objects
+
+Q: Weight of a 10 kg mass?  (g = 9.8 m/s²)
+* 98 N
+- 10 N
+- 9.8 N
+- 0.98 N
+- 980 N
+
+Q: Kinetic friction force f(k) = ?
+* μ(k) · n
+- μ(k) · m
+- μ(k) / n
+- μ(k) · v
+- n / μ(k)
+
+Q: Maximum static friction f(s,max) = ?
+* μ(s) · n
+- μ(s) · mg · sin θ always
+- μ(s) / n
+- μ(k) · n
+- 0
+
+Q: Usually, μ(k) compared with μ(s) is:
+* Smaller
+- Bigger
+- Always equal
+- Always 0
+- Always 1
+
+Q: Block on an incline at angle θ. Normal force n = ?
+* mg cos θ
+- mg sin θ
+- mg
+- mg tan θ
+- mg / cos θ
+
+Q: Block on an incline at angle θ. Gravity component along the slope = ?
+* mg sin θ
+- mg cos θ
+- mg
+- mg tan θ
+- 0
+
+Q: Block slides down a FRICTIONLESS incline at angle θ. Acceleration = ?
+* g sin θ
+- g cos θ
+- g
+- g tan θ
+- 0
+
+Q: Standing on a scale in an elevator accelerating UP at a. The scale reads:
+* m(g + a)
+- m(g − a)
+- mg
+- ma
+- 0
+
+Q: Units of the friction coefficient μ?
+* None (dimensionless)
+- N
+- N/kg
+- m/s²
+- kg
+
+Q: At terminal velocity, the net force on a falling object is:
+* Zero
+- mg
+- Maximum
+- Upward and bigger than mg
+- 2mg
+
+
+[PCS211 Circular Motion]
+
+Q: Centripetal acceleration = ?
+* v² / r
+- v / r
+- v r
+- v² r
+- r / v²
+
+Q: Direction of centripetal acceleration?
+* Toward the centre
+- Away from the centre
+- Along the velocity
+- Opposite the velocity
+- Straight down
+
+Q: Speed doubles on the same circle. Centripetal acceleration becomes:
+* 4 times bigger
+- 2 times bigger
+- The same
+- Half
+- A quarter
+
+Q: Period of uniform circular motion T = ?
+* 2πr / v
+- v / (2πr)
+- 2πv / r
+- πr² / v
+- r / v
+
+Q: A car turns on a flat road. What gives it the centripetal force?
+* Static friction
+- Kinetic friction
+- Gravity
+- The normal force
+- Air resistance
+
+Q: Centripetal force on mass m: F = ?
+* mv² / r
+- mv / r
+- mvr
+- mv²
+- mr / v²
+
+
+[PCS211 Work, Energy and Power]
+
+Q: Work done by a constant force F over displacement d at angle θ:
+* W = Fd cos θ
+- W = Fd sin θ
+- W = F / d
+- W = Fd tan θ
+- W = ½Fd²
+
+Q: Kinetic energy K = ?
+* ½mv²
+- mv
+- mv²
+- mgh
+- ½kx²
+
+Q: Gravitational potential energy near Earth: U = ?
+* mgh
+- ½mv²
+- ½kx²
+- mg / h
+- gh
+
+Q: Spring potential energy: U = ?
+* ½kx²
+- kx
+- −kx
+- kx²
+- ½kx
+
+Q: Hooke's law: spring force F = ?
+* −kx
+- kx²
+- ½kx²
+- −x / k
+- k / x
+
+Q: Work-energy theorem: W(net) = ?
+* ΔK (change in kinetic energy)
+- ΔU
+- mgh
+- Fv
+- 0 always
+
+Q: Power P = ?
+* W / t  (also F·v)
+- W · t
+- F · d
+- m · a
+- ½mv²
+
+Q: Speed doubles. Kinetic energy becomes:
+* 4 times bigger
+- 2 times bigger
+- The same
+- Half
+- 8 times bigger
+
+Q: Dropped from height h (no air). Speed at the bottom = ?
+* √(2gh)
+- 2gh
+- √(gh)
+- gh
+- √(gh / 2)
+
+Q: Box slides along a flat floor. Work done by the normal force = ?
+* 0
+- mgd
+- −mgd
+- μmgd
+- nd
+
+Q: Work done by kinetic friction on a sliding box is:
+* Negative
+- Positive
+- Zero
+- Always mgh
+- Always ½mv²
+
+Q: Which force is NON-conservative?
+* Kinetic friction
+- Gravity
+- Spring force
+- Electric force
+- All of these are conservative
+
+Q: 1 horsepower ≈ ?
+* 746 W
+- 100 W
+- 1000 W
+- 550 W
+- 33 W
+
+
+[PCS211 Momentum and Collisions]
+
+Q: Linear momentum p = ?
+* mv
+- ½mv²
+- ma
+- mg
+- Ft²
+
+Q: Impulse J = ?
+* F·Δt  (= Δp)
+- F·d
+- m·a
+- ½mv²
+- F / Δt
+
+Q: Momentum of a system is conserved when:
+* Net external force is zero
+- Kinetic energy is conserved
+- There is no friction inside
+- The objects are moving
+- Always, no matter what
+
+Q: In an ELASTIC collision, what is conserved?
+* Momentum and kinetic energy
+- Only momentum
+- Only kinetic energy
+- Nothing
+- Only speed
+
+Q: Perfectly inelastic collision means:
+* The objects stick together
+- Kinetic energy is conserved
+- Momentum is lost
+- The objects bounce apart at the same speed
+- Nothing moves after
+
+Q: Momentum of a 2 kg ball moving at 3 m/s?
+* 6 kg·m/s
+- 9 kg·m/s
+- 1.5 kg·m/s
+- 18 kg·m/s
+- 5 kg·m/s
+
+Q: Perfectly inelastic: m₁v₁ + m₂v₂ = ?
+* (m₁ + m₂) v(f)
+- m₁v₂ + m₂v₁
+- ½(m₁ + m₂) v(f)²
+- 0
+- (m₁ − m₂) v(f)
+
+Q: x-coordinate of the centre of mass = ?
+* Σ(mᵢxᵢ) / Σmᵢ
+- Σxᵢ / n
+- Σ(mᵢxᵢ)
+- Σmᵢ / Σxᵢ
+- Σ(mᵢ / xᵢ)
+
+Q: Newton's 2nd law in momentum form: ΣF = ?
+* dp/dt
+- p · t
+- dp/dx
+- p / m
+- ½ p²
+
+Q: Head-on elastic collision, equal masses, the second one at rest. After:
+* The first stops and the second moves off with the first's speed
+- Both move together at half speed
+- Both stop
+- The first bounces back at the same speed
+- Both move at the original speed
+
+
+[PCS211 Rotation and Angular Momentum]
+
+Q: 1 revolution = ? radians
+* 2π
+- π
+- 360
+- π/2
+- 1
+
+Q: Arc length s = ?
+* rθ  (θ in radians)
+- r / θ
+- θ / r
+- 2πθ
+- r²θ
+
+Q: Tangential speed v = ?
+* rω
+- ω / r
+- r / ω
+- r²ω
+- ½rω²
+
+Q: Rotational kinetic energy = ?
+* ½Iω²
+- Iω
+- ½mv
+- Iα
+- ½Iω
+
+Q: Newton's 2nd law for rotation: Στ = ?
+* Iα
+- Iω
+- mα
+- ½Iω²
+- rα
+
+Q: Angular momentum L = ?
+* Iω
+- ½Iω²
+- Iα
+- mω
+- r / p
+
+Q: Moment of inertia of a point mass m at distance r:
+* mr²
+- mr
+- ½mr²
+- m / r²
+- 2mr
+
+Q: Moment of inertia of a SOLID disk (or cylinder) about its centre axis:
+* ½MR²
+- MR²
+- (2/5)MR²
+- (1/12)ML²
+- (1/3)ML²
+
+Q: Moment of inertia of a thin HOOP (ring) about its centre axis:
+* MR²
+- ½MR²
+- (2/5)MR²
+- (1/12)MR²
+- 2MR²
+
+Q: Moment of inertia of a SOLID sphere about its centre:
+* (2/5)MR²
+- (2/3)MR²
+- ½MR²
+- MR²
+- (1/12)MR²
+
+Q: Thin rod about its CENTRE:
+* (1/12)ML²
+- (1/3)ML²
+- ½ML²
+- ML²
+- (2/5)ML²
+
+Q: A spinning skater pulls their arms in. The spin:
+* Speeds up (L = Iω stays the same, I gets smaller)
+- Slows down
+- Stays exactly the same
+- Stops
+- Reverses direction
+
+Q: Rolling without slipping: v(cm) = ?
+* Rω
+- ω / R
+- R / ω
+- 2Rω
+- ½Rω
+
+Q: 60 rpm = ? rad/s
+* 2π
+- 60
+- π
+- 1
+- 120π
+
+
+[PCS211 Torque, Moments and Equilibrium]
+
+Q: Torque size τ = ?
+* rF sin θ
+- rF cos θ
+- r / F
+- F / r
+- rF tan θ
+
+Q: Moment of a force about a point: M = F × ?
+* The perpendicular distance from the point to the force's line of action
+- The distance along the force
+- The mass
+- The angle
+- Any distance
+
+Q: A 10 N force acts 0.5 m from a pivot, at 90°. Torque = ?
+* 5 N·m
+- 20 N·m
+- 10.5 N·m
+- 0.05 N·m
+- 50 N·m
+
+Q: A force whose line of action passes THROUGH point O. Its moment about O = ?
+* 0
+- F·d
+- F
+- Maximum
+- Undefined
+
+Q: A rigid body is in equilibrium when:
+* ΣF = 0 and ΣM = 0
+- ΣF = 0 only
+- ΣM = 0 only
+- It is moving fast
+- Its weight is zero
+
+Q: Independent equilibrium equations for a rigid body in 2D?
+* 3
+- 2
+- 6
+- 1
+- 4
+
+Q: Independent equilibrium equations for a rigid body in 3D?
+* 6
+- 3
+- 4
+- 9
+- 2
+
+Q: Equilibrium of a PARTICLE in 3D needs:
+* ΣFx = 0, ΣFy = 0, ΣFz = 0
+- ΣM = 0 only
+- ΣFx = 0 only
+- ΣF = ma
+- ΣF = 0 and ΣM = 0 about 3 points
+
+Q: A couple is:
+* Two equal, opposite, parallel forces that are not on the same line
+- Two equal forces in the same direction
+- Two forces on the same line
+- One force and its reaction
+- Any two forces
+
+Q: The net force (resultant) of a couple is:
+* Zero
+- 2F
+- F
+- F·d
+- Depends on the point
+
+Q: The moment of a couple:
+* Is the same about every point
+- Is zero
+- Depends on the point you choose
+- Equals 2F
+- Is always clockwise
+
+Q: Varignon's theorem: the moment of a force equals:
+* The sum of the moments of its components
+- The force times its mass
+- Zero
+- The product of its components
+- The largest component's moment
+
+Q: Unknown reactions at a PIN support in 2D?
+* 2 (two force components)
+- 1
+- 3
+- 0
+- 6
+
+Q: Unknown reactions at a ROLLER support in 2D?
+* 1 (one force, perpendicular to the surface)
+- 2
+- 3
+- 0
+- 4
+
+Q: Unknown reactions at a FIXED support in 2D?
+* 3 (two forces and a moment)
+- 1
+- 2
+- 4
+- 6
+
+Q: Direction cosines of a 3D vector: cos²α + cos²β + cos²γ = ?
+* 1
+- 0
+- 3
+- π
+- Depends on the vector
+
+Q: A 3D force F directed from A to B is written as:
+* F · u, with u = r(AB) / |r(AB)|
+- F · r(AB)
+- F / r(AB)
+- F + r(AB)
+- F × r(AB)
+
+Q: A two-force member has forces that are:
+* Equal, opposite and along the line joining the two points
+- Perpendicular to the member
+- Always zero
+- In the same direction
+- Unequal
+
+Q: Usual sign convention for 2D moments:
+* Counterclockwise is positive (+k)
+- Clockwise is positive always
+- Up is positive
+- Bigger moment is positive
+- There is no sign
