@@ -1,6 +1,11 @@
 package com.shenal.studyyoubitch
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -72,21 +77,84 @@ fun WhiteText(
 /** The whole home screen: two swipeable pages plus the bottom bar under both. */
 @Composable
 fun HomeScreen(
+    allApps: List<SearchApp>,
+    homePresses: Int,
     parentName: (Parent) -> String,
     onParentTap: (Parent) -> Unit,
     onParentLongPress: (Parent) -> Unit,
 ) {
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val pager = rememberPagerState(pageCount = { 2 })
-    Column(
+    var barQuery by remember { mutableStateOf("") }      // screen 2 search bar
+    var popupOpen by remember { mutableStateOf(false) }  // swipe-up search
+    var popupQuery by remember { mutableStateOf("") }
+
+    fun closeSearch() {
+        popupOpen = false
+        popupQuery = ""
+        barQuery = ""
+        focusManager.clearFocus()
+    }
+
+    fun open(app: SearchApp) {
+        closeSearch()
+        openSearchApp(context, app)
+    }
+
+    // Pressing Home always closes search and clears what was typed.
+    LaunchedEffect(homePresses) { closeSearch() }
+
+    Box(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .systemBarsPadding()
+            .pointerInput(Unit) {
+                // Swipe up anywhere on the home screen = open the pop-up search.
+                var dragged = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { dragged = 0f },
+                    onDragEnd = { if (dragged < -120.dp.toPx()) popupOpen = true },
+                ) { _, dy -> dragged += dy }
+            }
     ) {
-        HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
-            if (page == 0) ScreenOne(parentName, onParentTap, onParentLongPress) else ScreenTwo()
+        Column(
+            Modifier
+                .fillMaxSize()
+                .systemBarsPadding()
+                .imePadding()
+        ) {
+            HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
+                if (page == 0) {
+                    ScreenOne(parentName, onParentTap, onParentLongPress)
+                } else {
+                    ScreenTwo(
+                        query = barQuery,
+                        onQueryChange = { barQuery = it },
+                        results = searchApps(allApps, barQuery),
+                        onOpen = ::open,
+                    )
+                }
+            }
+            AppRows(BOTTOM_BAR_APPS, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
         }
-        AppRows(BOTTOM_BAR_APPS, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+
+        if (popupOpen) {
+            // Pop-up search: covers the current screen; Back or tapping empty space closes it.
+            BackHandler { closeSearch() }
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .clickable(interactionSource = null, indication = null) { closeSearch() }
+                    .systemBarsPadding()
+                    .imePadding()
+                    .padding(16.dp)
+            ) {
+                SearchResults(searchApps(allApps, popupQuery), ::open, Modifier.weight(1f))
+                SearchField(popupQuery, { popupQuery = it }, autoFocus = true)
+            }
+        }
     }
 }
 
@@ -112,9 +180,24 @@ private fun ScreenOne(
 }
 
 @Composable
-private fun ScreenTwo() {
-    // Widgets (step 4) and the search bar (step 3) will live here.
-    Box(Modifier.fillMaxSize())
+private fun ScreenTwo(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    results: List<SearchApp>,
+    onOpen: (SearchApp) -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+            .padding(top = 24.dp, bottom = 8.dp)
+    ) {
+        Box(Modifier.weight(1f)) {
+            // Widgets go here (build step 4). While typing, results show here instead.
+            if (results.isNotEmpty()) SearchResults(results, onOpen)
+        }
+        SearchField(query, onQueryChange)
+    }
 }
 
 /** Big clock, date, then Sri Lanka and Canada (Toronto) time. */

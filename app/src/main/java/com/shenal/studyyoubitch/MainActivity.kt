@@ -1,6 +1,7 @@
 package com.shenal.studyyoubitch
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
@@ -13,7 +14,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlin.concurrent.thread
 
 /**
  * The home screen app. Android shows this when Home is pressed (once it is set as default home).
@@ -23,6 +26,8 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var parents: ParentStore
     private var namesVersion by mutableIntStateOf(0)   // bump to redraw Mom/Dad names
+    private var homePresses by mutableIntStateOf(0)    // bump when Home is pressed
+    private var allApps by mutableStateOf(emptyList<SearchApp>())
     private var pickingFor: Parent? = null
     private var afterPermissions: (() -> Unit)? = null
 
@@ -58,11 +63,28 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             HomeScreen(
+                allApps = allApps,
+                homePresses = homePresses,
                 parentName = { p -> namesVersion.let { parents.displayName(p) } },
                 onParentTap = ::onParentTap,
                 onParentLongPress = { p -> withPermissions { pick(p) } },
             )
         }
+    }
+
+    /** Every time the home screen comes back, refresh the app list (catches new installs). */
+    override fun onResume() {
+        super.onResume()
+        thread {
+            val apps = loadAllApps(this)
+            runOnUiThread { allApps = apps }
+        }
+    }
+
+    /** Android calls this when Home is pressed while the home screen is already open. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        homePresses++
     }
 
     /** Tap: first time, choose the contact. After that, call straight away. */
