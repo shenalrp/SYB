@@ -9,7 +9,10 @@ import android.content.Context
 import android.os.Bundle
 import android.util.SizeF
 import android.view.HapticFeedbackConstants
+import android.graphics.Outline
 import android.view.MotionEvent
+import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
@@ -27,6 +30,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
@@ -42,13 +47,13 @@ import kotlin.math.hypot
  * (the same ones Shenal used on Samsung's home screen).
  */
 enum class WidgetSlot(val label: String, val provider: ComponentName, val defaultHeightDp: Int) {
-    WHOOP("Whoop battery", ComponentName("com.whoop.android", "com.whoop.widget.network.SmallWidgetStrapBatteryProvider"), 90),
+    WHOOP("Whoop battery", ComponentName("com.whoop.android", "com.whoop.widget.network.SmallWidgetStrapBatteryProvider"), 70),
     CALENDAR("Calendar", ComponentName("com.samsung.android.calendar", "com.android.calendar.widget.list.ListWidgetProvider"), 200),
-    WEATHER("Weather", ComponentName("com.sec.android.daemonapp", "com.sec.android.daemonapp.appwidget.WeatherForecastWidget"), 190),
+    WEATHER("Weather", ComponentName("com.sec.android.daemonapp", "com.sec.android.daemonapp.appwidget.WeatherForecastWidget"), 180),
     OPTIMIZE("Optimize", ComponentName("com.samsung.android.lool", "com.samsung.android.sm.widgetapp.SMGlanceWidgetProvider"), 100),
-    MOM_BIRTHDAY("Mom's birthday", ComponentName("com.samsung.android.calendar", "com.android.calendar.widget.countdown.CountdownWidgetProvider"), 110),
-    DAD_BIRTHDAY("Dad's birthday", ComponentName("com.samsung.android.calendar", "com.android.calendar.widget.countdown.CountdownWidgetProvider"), 110),
-    SCREEN_TIME("Screen time", ComponentName("com.samsung.android.forest", "com.samsung.android.forest.widget.DwGlanceWidgetScreenTimeProvider"), 190),
+    MOM_BIRTHDAY("Mom's birthday", ComponentName("com.samsung.android.calendar", "com.android.calendar.widget.countdown.CountdownWidgetProvider"), 80),
+    DAD_BIRTHDAY("Dad's birthday", ComponentName("com.samsung.android.calendar", "com.android.calendar.widget.countdown.CountdownWidgetProvider"), 80),
+    SCREEN_TIME("Screen time", ComponentName("com.samsung.android.forest", "com.samsung.android.forest.widget.DwGlanceWidgetScreenTimeProvider"), 180),
 }
 
 /** Remembers which widget is in each spot, and how tall each spot is. */
@@ -117,14 +122,19 @@ private fun MenuItem(text: String, onClick: () -> Unit) {
  * Note: widgets draw themselves, so they keep their own colours and fonts.
  */
 @Composable
-fun WidgetSpot(slot: WidgetSlot, ui: WidgetUi, modifier: Modifier = Modifier) {
+fun WidgetSpot(
+    slot: WidgetSlot,
+    ui: WidgetUi,
+    modifier: Modifier = Modifier,
+    fillHeight: Boolean = false,   // true = take whatever height the caller gives (calendar)
+) {
     val id = ui.ids[slot]
     val heightDp = ui.heights[slot] ?: slot.defaultHeightDp
+    val sized = if (fillHeight) modifier.fillMaxWidth() else modifier.fillMaxWidth().height(heightDp.dp)
     if (id == null) {
         Box(
-            modifier
+            (if (fillHeight) modifier else modifier.height(56.dp))
                 .fillMaxWidth()
-                .height(56.dp)
                 .clickable(interactionSource = null, indication = null) { ui.onAdd(slot) },
             contentAlignment = Alignment.Center,
         ) { WhiteText("+ ${slot.label}", 16.sp) }
@@ -132,9 +142,8 @@ fun WidgetSpot(slot: WidgetSlot, ui: WidgetUi, modifier: Modifier = Modifier) {
     }
     key(id) {
         AndroidView(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(heightDp.dp),
+            // Rounded corners, cut by Compose (some Samsung widgets ignored the View-level clip).
+            modifier = sized.clip(RoundedCornerShape(24.dp)),
             factory = { ctx ->
                 val info = AppWidgetManager.getInstance(ctx).getAppWidgetInfo(id)
                 LongPressFrame(ctx) { ui.onLongPress(slot) }.apply {
@@ -156,6 +165,16 @@ class LongPressFrame(context: Context, private val onLongPress: () -> Unit) : Fr
     private var downX = 0f
     private var downY = 0f
     private var fired = false
+    init {
+        // Rounded corners on every widget (cuts off any square edges the widget draws).
+        val radius = 24 * resources.displayMetrics.density
+        outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) =
+                outline.setRoundRect(0, 0, view.width, view.height, radius)
+        }
+        clipToOutline = true
+    }
+
     private val longPress = Runnable {
         fired = true
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -181,6 +200,7 @@ class LongPressFrame(context: Context, private val onLongPress: () -> Unit) : Fr
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        invalidateOutline()
         val density = resources.displayMetrics.density
         val size = SizeF(w / density, h / density)
         (getChildAt(0) as? AppWidgetHostView)?.updateAppWidgetSize(Bundle(), listOf(size))

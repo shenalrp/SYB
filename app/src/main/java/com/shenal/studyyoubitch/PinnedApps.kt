@@ -5,10 +5,13 @@ package com.shenal.studyyoubitch
 
 /** Screen 1 app logos, left to right, top to bottom. */
 val SCREEN_ONE_APPS = listOf(
+    // Row 1
     "com.google.android.apps.walletnfcrel",   // Wallet
+    "com.google.android.apps.maps",           // Google Maps
+    "com.google.android.gm",                  // Gmail
     "com.d2l.brightspace.student.android",    // Pulse
     "com.discord",                            // Discord
-    "com.google.android.gm",                  // Gmail
+    // Row 2
     "com.anthropic.claude",                   // Claude
     "com.sec.android.gallery3d",              // Gallery
     "com.whatsapp",                           // WhatsApp

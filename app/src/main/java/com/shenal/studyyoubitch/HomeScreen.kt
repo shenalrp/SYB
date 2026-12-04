@@ -1,6 +1,11 @@
 package com.shenal.studyyoubitch
 
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.text.format.DateFormat
+import android.widget.Toast
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.imePadding
@@ -89,7 +94,6 @@ fun HomeScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val pager = rememberPagerState(pageCount = { 2 })
-    var barQuery by remember { mutableStateOf("") }      // screen 2 search bar
     var popupOpen by remember { mutableStateOf(false) }  // swipe-up search
     var popupQuery by remember { mutableStateOf("") }
 
@@ -97,7 +101,6 @@ fun HomeScreen(
         widgets.menuFor = null
         popupOpen = false
         popupQuery = ""
-        barQuery = ""
         focusManager.clearFocus()
     }
 
@@ -121,25 +124,21 @@ fun HomeScreen(
                     onDragEnd = { if (dragged < -120.dp.toPx()) popupOpen = true },
                 ) { _, dy -> dragged += dy }
             }
+            .pointerInput(Unit) {
+                // Double-tap empty space = screen off. (Taps on apps/widgets never reach here.)
+                detectTapGestures(onDoubleTap = { screenOffOrExplain(context) })
+            }
     ) {
+        // No keyboard padding here on purpose: when the keyboard slid in/out, every widget
+        // underneath had to re-measure on every frame, which made search feel slow.
         Column(
             Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
-                .imePadding()
         ) {
             HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
-                if (page == 0) {
-                    ScreenOne(widgets, parentName, onParentTap, onParentLongPress)
-                } else {
-                    ScreenTwo(
-                        widgets = widgets,
-                        query = barQuery,
-                        onQueryChange = { barQuery = it },
-                        results = searchApps(allApps, barQuery),
-                        onOpen = ::open,
-                    )
-                }
+                if (page == 0) ScreenOne(widgets, parentName, onParentTap, onParentLongPress)
+                else ScreenTwo(widgets)
             }
             AppRows(BOTTOM_BAR_APPS, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
         }
@@ -165,6 +164,19 @@ fun HomeScreen(
     }
 }
 
+/** Turns the screen off. If the service isn't switched on yet, takes Shenal to the switch. */
+private fun screenOffOrExplain(context: Context) {
+    if (PhoneService.screenOff()) return
+    Toast.makeText(
+        context,
+        "Switch on Study You Bitch here (Installed apps) to use double-tap to sleep",
+        Toast.LENGTH_LONG,
+    ).show()
+    context.startActivity(
+        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+}
+
 @Composable
 private fun ScreenOne(
     widgets: WidgetUi,
@@ -179,23 +191,28 @@ private fun ScreenOne(
     ) {
         ClockBlock()
         Spacer(Modifier.height(16.dp))
-        WidgetSpot(WidgetSlot.WHOOP, widgets)
-        Spacer(Modifier.weight(1f))
-        ParentsRow(parentName, onParentTap, onParentLongPress)
-        Spacer(Modifier.height(8.dp))
-        WidgetSpot(WidgetSlot.CALENDAR, widgets)
+        // One row: Ammi | Whoop battery | Thaththi
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            ParentButton(Parent.MOM, parentName, onParentTap, onParentLongPress)
+            WidgetSpot(WidgetSlot.WHOOP, widgets, Modifier.weight(1f))
+            ParentButton(Parent.DAD, parentName, onParentTap, onParentLongPress)
+        }
+        Spacer(Modifier.height(12.dp))
+        // Calendar takes all the space that's left.
+        WidgetSpot(WidgetSlot.CALENDAR, widgets, Modifier.weight(1f), fillHeight = true)
         Spacer(Modifier.height(16.dp))
         AppRows(SCREEN_ONE_APPS)
     }
 }
 
-/** Screen 2 widgets, top to bottom. Scrolls if they don't all fit. */
+/** Screen 2: widgets only (search is the swipe-up pop-up). Sized to fit, no scrolling. */
 @Composable
-private fun ScreenTwoWidgets(widgets: WidgetUi) {
+private fun ScreenTwo(widgets: WidgetUi) {
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .padding(horizontal = 16.dp)
+            .padding(top = 24.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         WidgetSpot(WidgetSlot.WEATHER, widgets)
@@ -205,28 +222,6 @@ private fun ScreenTwoWidgets(widgets: WidgetUi) {
             WidgetSpot(WidgetSlot.DAD_BIRTHDAY, widgets, Modifier.weight(1f))
         }
         WidgetSpot(WidgetSlot.SCREEN_TIME, widgets)
-    }
-}
-
-@Composable
-private fun ScreenTwo(
-    widgets: WidgetUi,
-    query: String,
-    onQueryChange: (String) -> Unit,
-    results: List<SearchApp>,
-    onOpen: (SearchApp) -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp)
-            .padding(top = 24.dp, bottom = 8.dp)
-    ) {
-        Box(Modifier.weight(1f)) {
-            // While typing, results replace the widgets.
-            if (results.isNotEmpty()) SearchResults(results, onOpen) else ScreenTwoWidgets(widgets)
-        }
-        SearchField(query, onQueryChange)
     }
 }
 
@@ -255,35 +250,33 @@ private fun ClockBlock() {
         WhiteText(now.format(date), 22.sp)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            WhiteText("Sri Lanka  ${sriLanka.format(small)}", 18.sp)
-            WhiteText("Canada  ${canada.format(small)}", 18.sp)
+            WhiteText("Canada: ${canada.format(small)}", 18.sp)
+            WhiteText("Sri Lanka: ${sriLanka.format(small)}", 18.sp)
         }
     }
 }
 
+/** Mom or Dad: tap = call, long-press = choose the contact again. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ParentsRow(
+private fun ParentButton(
+    p: Parent,
     parentName: (Parent) -> String,
     onTap: (Parent) -> Unit,
     onLongPress: (Parent) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        Parent.entries.forEach { p ->
-            WhiteText(
-                parentName(p),
-                28.sp,
-                Modifier
-                    .combinedClickable(
-                        interactionSource = null,
-                        indication = null,          // no tap ripple/animation
-                        onClick = { onTap(p) },
-                        onLongClick = { onLongPress(p) },
-                    )
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
+    WhiteText(
+        parentName(p),
+        22.sp,
+        Modifier
+            .combinedClickable(
+                interactionSource = null,
+                indication = null,          // no tap ripple/animation
+                onClick = { onTap(p) },
+                onLongClick = { onLongPress(p) },
             )
-        }
-    }
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+    )
 }
 
 /** Rows of 5 white logos. Apps without a one-colour logo show their name for now. */
