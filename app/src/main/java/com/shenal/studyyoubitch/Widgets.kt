@@ -9,7 +9,10 @@ import android.content.Context
 import android.os.Bundle
 import android.util.SizeF
 import android.view.HapticFeedbackConstants
+import android.graphics.Canvas
 import android.graphics.Outline
+import android.graphics.Paint
+import android.graphics.Path
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -147,11 +150,34 @@ fun WidgetSpot(
             factory = { ctx ->
                 val info = AppWidgetManager.getInstance(ctx).getAppWidgetInfo(id)
                 LongPressFrame(ctx) { ui.onLongPress(slot) }.apply {
-                    addView(ui.host.createView(ctx.applicationContext, id, info))
+                    // Android adds an invisible border inside widgets; remove it so the
+                    // widget's own card reaches our rounded corners.
+                    addView(ui.host.createView(ctx.applicationContext, id, info).apply { setPadding(0, 0, 0, 0) })
+                    addView(CornerMask(ctx)) // on top of the widget
                 }
             },
         )
     }
+}
+
+/**
+ * Paints the four corners pure black, on top of the widget. On the black home screen
+ * this looks exactly like rounded corners, and no widget can ignore it.
+ * It never takes touches, so taps go straight through to the widget.
+ */
+class CornerMask(context: Context) : View(context) {
+    private val radius = 24 * resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK }
+    private val path = Path()
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        path.reset()
+        path.fillType = Path.FillType.EVEN_ODD
+        path.addRect(0f, 0f, w.toFloat(), h.toFloat(), Path.Direction.CW)        // whole box...
+        path.addRoundRect(0f, 0f, w.toFloat(), h.toFloat(), radius, radius, Path.Direction.CW) // ...minus rounded middle
+    }
+
+    override fun onDraw(canvas: Canvas) = canvas.drawPath(path, paint)
 }
 
 /**
