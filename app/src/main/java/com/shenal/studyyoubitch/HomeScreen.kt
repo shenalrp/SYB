@@ -4,6 +4,8 @@ import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -79,6 +81,7 @@ fun WhiteText(
 fun HomeScreen(
     allApps: List<SearchApp>,
     homePresses: Int,
+    widgets: WidgetUi,
     parentName: (Parent) -> String,
     onParentTap: (Parent) -> Unit,
     onParentLongPress: (Parent) -> Unit,
@@ -91,6 +94,7 @@ fun HomeScreen(
     var popupQuery by remember { mutableStateOf("") }
 
     fun closeSearch() {
+        widgets.menuFor = null
         popupOpen = false
         popupQuery = ""
         barQuery = ""
@@ -126,9 +130,10 @@ fun HomeScreen(
         ) {
             HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
                 if (page == 0) {
-                    ScreenOne(parentName, onParentTap, onParentLongPress)
+                    ScreenOne(widgets, parentName, onParentTap, onParentLongPress)
                 } else {
                     ScreenTwo(
+                        widgets = widgets,
                         query = barQuery,
                         onQueryChange = { barQuery = it },
                         results = searchApps(allApps, barQuery),
@@ -155,11 +160,14 @@ fun HomeScreen(
                 SearchField(popupQuery, { popupQuery = it }, autoFocus = true)
             }
         }
+
+        WidgetMenu(widgets) // long-press options for a widget (draws nothing when closed)
     }
 }
 
 @Composable
 private fun ScreenOne(
+    widgets: WidgetUi,
     parentName: (Parent) -> String,
     onParentTap: (Parent) -> Unit,
     onParentLongPress: (Parent) -> Unit,
@@ -170,17 +178,39 @@ private fun ScreenOne(
             .padding(horizontal = 16.dp, vertical = 24.dp)
     ) {
         ClockBlock()
-        // Whoop battery widget goes here (build step 4).
+        Spacer(Modifier.height(16.dp))
+        WidgetSpot(WidgetSlot.WHOOP, widgets)
         Spacer(Modifier.weight(1f))
         ParentsRow(parentName, onParentTap, onParentLongPress)
-        // Calendar widget goes here (build step 4).
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(8.dp))
+        WidgetSpot(WidgetSlot.CALENDAR, widgets)
+        Spacer(Modifier.height(16.dp))
         AppRows(SCREEN_ONE_APPS)
+    }
+}
+
+/** Screen 2 widgets, top to bottom. Scrolls if they don't all fit. */
+@Composable
+private fun ScreenTwoWidgets(widgets: WidgetUi) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        WidgetSpot(WidgetSlot.WEATHER, widgets)
+        WidgetSpot(WidgetSlot.OPTIMIZE, widgets)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            WidgetSpot(WidgetSlot.MOM_BIRTHDAY, widgets, Modifier.weight(1f))
+            WidgetSpot(WidgetSlot.DAD_BIRTHDAY, widgets, Modifier.weight(1f))
+        }
+        WidgetSpot(WidgetSlot.SCREEN_TIME, widgets)
     }
 }
 
 @Composable
 private fun ScreenTwo(
+    widgets: WidgetUi,
     query: String,
     onQueryChange: (String) -> Unit,
     results: List<SearchApp>,
@@ -193,8 +223,8 @@ private fun ScreenTwo(
             .padding(top = 24.dp, bottom = 8.dp)
     ) {
         Box(Modifier.weight(1f)) {
-            // Widgets go here (build step 4). While typing, results show here instead.
-            if (results.isNotEmpty()) SearchResults(results, onOpen)
+            // While typing, results replace the widgets.
+            if (results.isNotEmpty()) SearchResults(results, onOpen) else ScreenTwoWidgets(widgets)
         }
         SearchField(query, onQueryChange)
     }
