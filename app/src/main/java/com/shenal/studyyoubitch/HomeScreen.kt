@@ -242,8 +242,12 @@ private fun ClockBlock() {
     val date = DateTimeFormatter.ofPattern("EEEE, MMMM d")
 
     @Composable
-    fun OneClock(zone: String, label: String, modifier: Modifier) {
+    fun OneClock(zone: String, country: String, modifier: Modifier) {
         val t = now.withZoneSameInstant(ZoneId.of(zone))
+        // Time zone short name: EST (EDT in summer) for Toronto. The phone has no short
+        // name for Sri Lanka (it would say GMT+05:30), so use the official one, SLST.
+        val abbr = if (zone == "Asia/Colombo") "SLST" else t.format(DateTimeFormatter.ofPattern("zzz"))
+        val label = "$country / $abbr"
         Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
             WhiteText(t.format(big), 60.sp)
             WhiteText(t.format(date), 16.sp)
@@ -252,8 +256,8 @@ private fun ClockBlock() {
     }
 
     Row(Modifier.fillMaxWidth()) {
-        OneClock("America/Toronto", "Canada / Toronto", Modifier.weight(1f))
-        OneClock("Asia/Colombo", "Sri Lanka / Colombo", Modifier.weight(1f))
+        OneClock("America/Toronto", "Canada", Modifier.weight(1f))
+        OneClock("Asia/Colombo", "Sri Lanka", Modifier.weight(1f))
     }
 }
 
