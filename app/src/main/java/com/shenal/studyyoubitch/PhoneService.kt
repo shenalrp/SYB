@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 
 /**
  * Study You Bitch's Accessibility Service. Android starts it automatically at boot
@@ -28,28 +30,94 @@ class PhoneService : AccessibilityService() {
     /** Cache: is this (package, class) a real app screen (an Activity)? */
     private val isActivityCache = HashMap<String, Boolean>()
 
+    /** True while YouTube is showing a Short, or Chrome is on a blocked website. */
+    private var contentBlocked = false
+    private lateinit var broken: BrokenDetection
+    private var brokenSince = 0L
+
     override fun onServiceConnected() {
         instance = this
         store = BlockStore(this)
         ui = BlockerUi(this)
+        broken = BrokenDetection(this)
         refresh() // e.g. after a reboot mid-session, bring the pill straight back
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        event ?: return
         val pkg = event.packageName?.toString() ?: return
-        val cls = event.className?.toString() ?: return
-        // Only count real app screens. This ignores the keyboard, the notification shade,
-        // pop-ups, and our own overlays, so pulling down the shade can't sneak you past.
-        if (!isActivity(pkg, cls)) return
-        foreground = pkg
-        refresh()
+        when (event.eventType) {
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                val cls = event.className?.toString()
+                // Only count real app screens. This ignores the keyboard, the notification shade,
+                // pop-ups, and our own overlays, so pulling down the shade can't sneak you past.
+                if (cls != null && isActivity(pkg, cls)) {
+                    if (pkg != foreground) contentBlocked = false
+                    foreground = pkg
+                    refresh()
+                }
+                if (pkg == foreground) scheduleContentCheck()
+            }
+            AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ->
+                if (pkg == foreground) scheduleContentCheck()
+        }
+    }
+
+    // ---- Looking inside YouTube and Chrome (at most ~4 times a second) ----
+
+    private var checkQueued = false
+    private val contentCheck = Runnable {
+        checkQueued = false
+        checkContent()
+    }
+
+    private fun scheduleContentCheck(delayMs: Long = 250) {
+        if (foreground != ScreenReader.YOUTUBE && foreground != ScreenReader.CHROME) return
+        if (checkQueued) return
+        checkQueued = true
+        handler.postDelayed(contentCheck, delayMs)
+    }
+
+    private fun checkContent() {
+        val pkg = foreground ?: return
+        val root = rootOf(pkg) ?: return
+        val was = contentBlocked
+        when (pkg) {
+            ScreenReader.YOUTUBE -> {
+                val yt = ScreenReader.checkYouTube(root)
+                contentBlocked = yt.shortsShowing
+                if (yt.looksBroken) {
+                    // Must look broken for 3 seconds straight (not just a screen still loading).
+                    val now = System.currentTimeMillis()
+                    if (brokenSince == 0L) brokenSince = now
+                    if (now - brokenSince > 3000) broken.markBroken()
+                    else scheduleContentCheck(1000)
+                } else {
+                    brokenSince = 0L
+                }
+            }
+            ScreenReader.CHROME -> contentBlocked = ScreenReader.chromeOnBlockedSite(root)
+        }
+        if (contentBlocked != was || broken.isBroken) refresh()
+    }
+
+    /** The on-screen contents of [pkg]'s window (even with our overlay on top). */
+    private fun rootOf(pkg: String): AccessibilityNodeInfo? =
+        windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName == pkg }?.root
+            ?: rootInActiveWindow?.takeIf { it.packageName == pkg }
+
+    /** Is the thing on screen right now something that needs a session? */
+    private fun inBlockedThing(): Boolean {
+        val pkg = foreground ?: return false
+        return pkg in BlockRules.BLOCKED_APPS ||
+            contentBlocked ||
+            (pkg == ScreenReader.YOUTUBE && broken.isBroken) // fallback: all of YouTube
     }
 
     /** Decides what should be on screen right now, based on the rules. */
     private fun refresh() {
         val state = store.state()
-        val inBlockedApp = foreground in BlockRules.BLOCKED_APPS
+        val inBlockedApp = inBlockedThing()
 
         if (state is BlockState.InSession) {
             ui.hideBlock()
@@ -71,9 +139,14 @@ class PhoneService : AccessibilityService() {
         refresh()
     }
 
+    /** "Go back": leave a blocked app to the home screen; leave Shorts / a blocked site by going back. */
     private fun goHome() {
         ui.hideBlock()
-        performGlobalAction(GLOBAL_ACTION_HOME)
+        val wholeApp = foreground in BlockRules.BLOCKED_APPS ||
+            (foreground == ScreenReader.YOUTUBE && broken.isBroken)
+        performGlobalAction(if (wholeApp) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK)
+        contentBlocked = false
+        scheduleContentCheck(500) // if we're still on Shorts / the site, the block comes back
     }
 
     // ---- Ticking: updates the pill ~30 times a second, and ends sessions on time ----
@@ -103,8 +176,9 @@ class PhoneService : AccessibilityService() {
     /** Time's up: kick out to the home screen if a blocked app is open; 30-minute lockout starts. */
     private fun sessionOver() {
         ui.hidePill()
-        if (foreground in BlockRules.BLOCKED_APPS) {
+        if (inBlockedThing()) {
             performGlobalAction(GLOBAL_ACTION_HOME)
+            contentBlocked = false
         }
         refresh()
     }

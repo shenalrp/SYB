@@ -169,6 +169,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
 
+        // Ask once for notifications (used to warn if Shorts detection breaks).
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        }
+
         // Back does nothing on a home screen.
         onBackPressedDispatcher.addCallback(this) { }
 

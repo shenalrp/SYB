@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settings for the Accessibility Service.
-     typeWindowStateChanged = tell us when a different app/screen opens (for the blocker). -->
+     typeWindowStateChanged = tell us when a different app/screen opens (blocker).
+     typeWindowContentChanged + canRetrieveWindowContent = let us look inside YouTube and
+     Chrome to spot Shorts and blocked websites (step 7). -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/phone_service_description"
-    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:notificationTimeout="0" />
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="100" />

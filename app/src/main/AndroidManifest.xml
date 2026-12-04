@@ -6,6 +6,8 @@
     <!-- Mom and Dad shortcuts: call straight away, and read the chosen contacts' numbers. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- For the "Shorts detection is broken" warning. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Lets the launcher see (and later search) every app that has a home-screen icon. -->
     <queries>
