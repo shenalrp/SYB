@@ -266,7 +266,8 @@ private fun ClockBlock() {
     // Follows the phone's own 12/24-hour setting.
     val is24 = DateFormat.is24HourFormat(context)
     val big = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm")
-    val date = DateTimeFormatter.ofPattern("EEEE, MMMM d")
+    // Short month so the longest date ("Wednesday, Sep 30") still fits half the screen.
+    val date = DateTimeFormatter.ofPattern("EEEE, MMM d")
 
     @Composable
     fun OneClock(zone: String, country: String, modifier: Modifier) {
