@@ -1,4 +1,4 @@
-# Study You Bitch
+# SYB
 
 A personal Android home screen (launcher) that keeps social media under control.
 Black and white, minimal, and built for one phone: a Samsung Galaxy S25 Ultra on Android 17.
