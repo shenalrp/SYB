@@ -97,7 +97,8 @@ object QuestionBank {
  */
 class QuizUi(private val context: Context) {
     private val wm = context.getSystemService(WindowManager::class.java)
-    private val font = ResourcesCompat.getFont(context, R.font.pirata_one)
+    private val font = ResourcesCompat.getFont(context, R.font.poppins_semibold)
+    private val bodyFont = ResourcesCompat.getFont(context, R.font.poppins_regular)
     private val dp = context.resources.displayMetrics.density
     private val handler = Handler(Looper.getMainLooper())
 
@@ -162,7 +163,7 @@ class QuizUi(private val context: Context) {
         root?.scrollTo(0, 0)
         val q = questions[index]
 
-        b.addView(fancy("Emergency unlock", 32f))
+        b.addView(fancy("Emergency unlock", 28f))
         b.addView(plain("Question ${index + 1} of ${questions.size}   ·   need ${QuestionBank.NEEDED} right", 15f, Color.GRAY))
         b.addView(plain(q.topic, 15f, Color.GRAY))
         b.addView(spacer(20))
@@ -207,7 +208,7 @@ class QuizUi(private val context: Context) {
         b.removeAllViews()
         root?.scrollTo(0, 0)
         b.addView(spacer(120))
-        b.addView(fancy("$right of ${questions.size} right", 40f))
+        b.addView(fancy("$right of ${questions.size} right", 34f))
         if (right >= QuestionBank.NEEDED) {
             b.addView(plain("Unlocked for 5 minutes", 20f, Color.WHITE))
             handler.postDelayed({ onPass() }, 1200)
@@ -228,7 +229,7 @@ class QuizUi(private val context: Context) {
 
     // ---------------- helpers ----------------
 
-    /** Pirata One, for titles and buttons (matches the rest of the app). */
+    /** Poppins SemiBold, for titles and buttons. */
     private fun fancy(s: String, size: Float) = TextView(context).apply {
         text = s
         typeface = font
@@ -238,10 +239,10 @@ class QuizUi(private val context: Context) {
         setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
     }
 
-    /** Plain font for the maths, so symbols like ², √, ∫ and π are easy to read. */
+    /** Poppins Regular for the questions (symbols it lacks, like ∫, fall back automatically). */
     private fun plain(s: String, size: Float, color: Int) = TextView(context).apply {
         text = s
-        typeface = Typeface.DEFAULT
+        typeface = bodyFont
         setTextColor(color)
         textSize = size
         gravity = Gravity.CENTER

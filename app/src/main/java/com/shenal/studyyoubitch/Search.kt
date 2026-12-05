@@ -72,7 +72,7 @@ fun openSearchApp(context: Context, app: SearchApp) {
     launcherApps.startMainActivity(app.component, Process.myUserHandle(), null, noAnimation)
 }
 
-/** The search box: white outline, white Pirata One text. */
+/** The search box: white outline, white Poppins text. */
 @Composable
 fun SearchField(
     query: String,
@@ -92,7 +92,7 @@ fun SearchField(
         value = query,
         onValueChange = onQueryChange,
         singleLine = true,
-        textStyle = TextStyle(color = Color.White, fontFamily = Pirata, fontSize = SEARCH_TEXT),
+        textStyle = TextStyle(color = Color.White, fontFamily = Poppins, fontSize = SEARCH_TEXT),
         cursorBrush = SolidColor(Color.White),
         // "Done" only closes the keyboard. Nothing ever opens without a tap.
         keyboardOptions = KeyboardOptions(

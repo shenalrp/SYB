@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
@@ -60,8 +61,12 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
-// Pirata One everywhere (Shenal's choice).
-val Pirata = FontFamily(Font(R.font.pirata_one))
+// Poppins everywhere (Shenal's choice, Dec 5; replaced Pirata One).
+val Poppins = FontFamily(
+    Font(R.font.poppins_regular, FontWeight.Normal),
+    Font(R.font.poppins_medium, FontWeight.Medium),
+    Font(R.font.poppins_semibold, FontWeight.SemiBold),
+)
 
 private val ICON_SIZE = 44.dp
 
@@ -71,13 +76,14 @@ fun WhiteText(
     size: TextUnit,
     modifier: Modifier = Modifier,
     align: TextAlign = TextAlign.Center,
+    weight: FontWeight = FontWeight.Normal,
 ) {
     BasicText(
         text = text,
         modifier = modifier,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        style = TextStyle(color = Color.White, fontFamily = Pirata, fontSize = size, textAlign = align),
+        style = TextStyle(color = Color.White, fontFamily = Poppins, fontWeight = weight, fontSize = size, textAlign = align),
     )
 }
 
@@ -249,7 +255,7 @@ private fun ClockBlock() {
         val abbr = if (zone == "Asia/Colombo") "SLST" else t.format(DateTimeFormatter.ofPattern("zzz"))
         val label = "$country / $abbr"
         Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            WhiteText(t.format(big), 60.sp)
+            WhiteText(t.format(big), 56.sp, weight = FontWeight.SemiBold)
             WhiteText(t.format(date), 16.sp)
             WhiteText(label, 16.sp)
         }

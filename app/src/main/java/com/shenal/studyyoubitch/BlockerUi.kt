@@ -21,7 +21,7 @@ import androidx.core.content.res.ResourcesCompat
  */
 class BlockerUi(private val context: Context) {
     private val wm = context.getSystemService(WindowManager::class.java)
-    private val font = ResourcesCompat.getFont(context, R.font.pirata_one)
+    private val font = ResourcesCompat.getFont(context, R.font.poppins_medium)
     private val dp = context.resources.displayMetrics.density
 
     // ---------------- Block screen ----------------
@@ -86,7 +86,7 @@ class BlockerUi(private val context: Context) {
             gravity = Gravity.CENTER
             setPadding(0, (8 * dp).toInt(), 0, (8 * dp).toInt())
         }
-        title = text(40f)
+        title = text(32f)
         line1 = text(22f)
         line2 = text(18f)
         startButton = text(26f).apply {
