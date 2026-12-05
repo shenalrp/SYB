@@ -56,13 +56,17 @@ fun loadAllApps(context: Context): List<SearchApp> {
 }
 
 /**
- * Search rule (Shenal's): match the START of the app name only.
- * "you" finds YouTube; "tube" finds nothing. Results stay alphabetical.
+ * Search rule (Shenal's, changed Dec 5): match ANYWHERE in the app name.
+ * "tube" finds YouTube and YouTube Music. Names that START with the text come first,
+ * then the other matches; each group stays alphabetical.
  */
 fun searchApps(all: List<SearchApp>, query: String): List<SearchApp> {
     val q = query.trim()
     if (q.isEmpty()) return emptyList()
-    return all.filter { it.label.startsWith(q, ignoreCase = true) }
+    val (starts, inside) = all
+        .filter { it.label.contains(q, ignoreCase = true) }
+        .partition { it.label.startsWith(q, ignoreCase = true) }
+    return starts + inside
 }
 
 /** Opens a searched app instantly, no animation. */

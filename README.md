@@ -11,7 +11,7 @@ Black and white, minimal, and built for one phone: a Samsung Galaxy S25 Ultra on
 - Page 1: the clocks, Mom and Dad call buttons (tap to call, long-press to pick the contact), a Whoop battery widget, a calendar widget, and 10 pinned apps.
 - Page 2: weather, Samsung Optimize, two birthday countdowns and screen time.
 - A bottom bar on both pages: Messages, Phone, Settings, Clock and Camera.
-- Swipe up anywhere for a pop-up search of every app, A to Z, matched by the start of the name.
+- Swipe up anywhere for a pop-up search of every app, matched anywhere in the name ("tube" finds YouTube). Names starting with what you typed come first, A to Z.
 - Double-tap empty space to turn the screen off.
 
 ### Blocker
