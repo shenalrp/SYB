@@ -20,6 +20,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -128,10 +132,10 @@ fun SearchField(
 }
 
 /**
- * Calls [onDrag] as soon as a finger drags up or down on this area.
+ * Calls [onDrag] as soon as a finger drags up or down on this area (true = finger moved down).
  * Watches only; it does not stop the list from scrolling or taps from working.
  */
-fun Modifier.onAnyVerticalDrag(onDrag: () -> Unit): Modifier = pointerInput(Unit) {
+fun Modifier.onAnyVerticalDrag(onDrag: (down: Boolean) -> Unit): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         var moved = 0f
@@ -141,7 +145,7 @@ fun Modifier.onAnyVerticalDrag(onDrag: () -> Unit): Modifier = pointerInput(Unit
             if (!change.pressed) break
             moved += change.position.y - change.previousPosition.y
             if (abs(moved) > viewConfiguration.touchSlop) {
-                onDrag()
+                onDrag(moved > 0)
                 break
             }
         }
@@ -150,19 +154,32 @@ fun Modifier.onAnyVerticalDrag(onDrag: () -> Unit): Modifier = pointerInput(Unit
 
 /**
  * Matching app names, sitting just above the search box. Tap one to open it.
- * Scrolling the list puts the keyboard away (what you typed stays).
+ * First scroll puts the keyboard away (what you typed stays).
+ * Scrolling DOWN again, with the keyboard already gone, closes search (back to home),
+ * unless the list still has names above to scroll back to.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun SearchResults(
     results: List<SearchApp>,
     onOpen: (SearchApp, androidx.compose.ui.geometry.Rect?) -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
+    val list = rememberLazyListState()
+    val keyboardUp by rememberUpdatedState(WindowInsets.isImeVisible)
+    val close by rememberUpdatedState(onClose)
     LazyColumn(
+        state = list,
         modifier = modifier
             .fillMaxSize()
-            .onAnyVerticalDrag { focusManager.clearFocus() },
+            .onAnyVerticalDrag { down ->
+                when {
+                    keyboardUp -> focusManager.clearFocus()
+                    down && !list.canScrollBackward -> close()
+                }
+            },
         verticalArrangement = Arrangement.Bottom,
     ) {
         items(results, key = { it.component.flattenToString() }) { app ->

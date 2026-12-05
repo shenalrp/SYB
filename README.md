@@ -13,6 +13,8 @@ Black and white, minimal, and built for one phone: a Samsung Galaxy S25 Ultra on
 - A bottom bar on both pages: Messages, Phone, Settings, Clock and Camera.
 - Swipe up anywhere for a pop-up search of every app, matched anywhere in the name ("tube" finds YouTube). Names starting with what you typed come first, A to Z.
 - Swipe down anywhere to pull down notifications and quick settings.
+- On page 1, swipe as if going further left to open Claude.
+- In search, the first scroll hides the keyboard and a second scroll down goes back to the home screen.
 - Double-tap empty space to turn the screen off.
 - Quick animations: icons shrink slightly when pressed, apps zoom open from the icon you tapped, and the search pop-up, block screen and quiz fade in.
 

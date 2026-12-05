@@ -15,6 +15,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
@@ -124,6 +129,24 @@ fun HomeScreen(
         openSearchApp(context, app, view, from)
     }
 
+    // Swiping further left than screen 1 (finger moving right) opens Claude.
+    // The pager can't scroll any further there, so the leftover drag comes to us.
+    val pullNeeded = with(LocalDensity.current) { 100.dp.toPx() }
+    val openClaudePastScreenOne = remember(pager) {
+        object : NestedScrollConnection {
+            var pulled = 0f
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (pager.currentPage == 0 && available.x > 0f) pulled += available.x
+                return Offset.Zero
+            }
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (pulled > pullNeeded) openClaude(context)
+                pulled = 0f
+                return Velocity.Zero
+            }
+        }
+    }
+
     // Pressing Home always closes search and clears what was typed.
     LaunchedEffect(homePresses) { closeSearch() }
 
@@ -158,7 +181,12 @@ fun HomeScreen(
                 .fillMaxSize()
                 .systemBarsPadding()
         ) {
-            HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier
+                    .weight(1f)
+                    .nestedScroll(openClaudePastScreenOne),
+            ) { page ->
                 if (page == 0) ScreenOne(widgets, parentName, onParentTap, onParentLongPress)
                 else ScreenTwo(widgets)
             }
@@ -182,13 +210,26 @@ fun HomeScreen(
                     .imePadding()
                     .padding(16.dp)
             ) {
-                SearchResults(searchApps(allApps, popupQuery), { app, from -> open(app, from) }, Modifier.weight(1f))
+                SearchResults(searchApps(allApps, popupQuery), { app, from -> open(app, from) }, ::closeSearch, Modifier.weight(1f))
                 SearchField(popupQuery, { popupQuery = it }, autoFocus = true)
             }
         }
 
         WidgetMenu(widgets) // long-press options for a widget (draws nothing when closed)
     }
+}
+
+/** Opens Claude, sliding in from the left (it lives "to the left" of screen 1). */
+private fun openClaude(context: Context) {
+    val intent = context.packageManager.getLaunchIntentForPackage("com.anthropic.claude") ?: run {
+        Toast.makeText(context, "Claude isn't installed", Toast.LENGTH_SHORT).show()
+        return
+    }
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val slide = android.app.ActivityOptions.makeCustomAnimation(
+        context, android.R.anim.slide_in_left, android.R.anim.slide_out_right,
+    )
+    context.startActivity(intent, slide.toBundle())
 }
 
 /** Turns the screen off. If the service isn't switched on yet, takes Shenal to the switch. */
