@@ -119,6 +119,8 @@ class BlockerUi(private val context: Context) {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.OPAQUE,
         ))
+        view.fadeIn() // quick fade-in instead of popping up
+        listOf(startButton, emergencyButton, homeButton).forEach { it?.shrinkWhenPressed() }
         blockView = view
     }
 
@@ -171,6 +173,7 @@ class BlockerUi(private val context: Context) {
             true
         }
         wm.addView(view, params)
+        view.fadeIn(grow = true)
         pill = view
         pillParams = params
     }

@@ -146,6 +146,7 @@ class QuizUi(private val context: Context) {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.OPAQUE,
         ))
+        scroll.fadeIn()
         root = scroll
         body = content
     }
@@ -179,11 +180,13 @@ class QuizUi(private val context: Context) {
         }
         buttons.forEachIndexed { i, button ->
             button.setOnClickListener { answer(i, buttons) }
+            button.shrinkWhenPressed()
             b.addView(button, fullWidth().apply { bottomMargin = (10 * dp).toInt() })
         }
 
         b.addView(spacer(16))
         b.addView(fancy("Cancel", 20f).apply { setOnClickListener { onCancel() } })
+        b.fadeIn(120) // each new question fades in
     }
 
     /** Shows the right answer (white box) and, if wrong, crosses out the pick. Then moves on. */
@@ -208,6 +211,7 @@ class QuizUi(private val context: Context) {
         b.removeAllViews()
         root?.scrollTo(0, 0)
         b.addView(spacer(120))
+        b.fadeIn(120)
         b.addView(fancy("$right of ${questions.size} right", 34f))
         if (right >= QuestionBank.NEEDED) {
             b.addView(plain("Unlocked for 5 minutes", 20f, Color.WHITE))
@@ -219,6 +223,7 @@ class QuizUi(private val context: Context) {
                 background = box(filled = false, round = true)
                 setPadding((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), (12 * dp).toInt())
                 setOnClickListener { newSet() }
+                shrinkWhenPressed()
             }, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
             ))

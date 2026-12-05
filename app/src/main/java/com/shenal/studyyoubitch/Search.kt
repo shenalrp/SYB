@@ -20,6 +20,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -69,11 +74,15 @@ fun searchApps(all: List<SearchApp>, query: String): List<SearchApp> {
     return starts + inside
 }
 
-/** Opens a searched app instantly, no animation. */
-fun openSearchApp(context: Context, app: SearchApp) {
+/** Opens a searched app, zooming out of the tapped name [from] (inside [view]). */
+fun openSearchApp(
+    context: Context,
+    app: SearchApp,
+    view: android.view.View? = null,
+    from: androidx.compose.ui.geometry.Rect? = null,
+) {
     val launcherApps = context.getSystemService(LauncherApps::class.java)
-    val noAnimation = ActivityOptions.makeCustomAnimation(context, 0, 0).toBundle()
-    launcherApps.startMainActivity(app.component, Process.myUserHandle(), null, noAnimation)
+    launcherApps.startMainActivity(app.component, Process.myUserHandle(), null, openOptions(context, view, from))
 }
 
 /** The search box: white outline, white Poppins text. */
@@ -144,7 +153,11 @@ fun Modifier.onAnyVerticalDrag(onDrag: () -> Unit): Modifier = pointerInput(Unit
  * Scrolling the list puts the keyboard away (what you typed stays).
  */
 @Composable
-fun SearchResults(results: List<SearchApp>, onOpen: (SearchApp) -> Unit, modifier: Modifier = Modifier) {
+fun SearchResults(
+    results: List<SearchApp>,
+    onOpen: (SearchApp, androidx.compose.ui.geometry.Rect?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val focusManager = LocalFocusManager.current
     LazyColumn(
         modifier = modifier
@@ -153,13 +166,15 @@ fun SearchResults(results: List<SearchApp>, onOpen: (SearchApp) -> Unit, modifie
         verticalArrangement = Arrangement.Bottom,
     ) {
         items(results, key = { it.component.flattenToString() }) { app ->
+            var bounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
             WhiteText(
                 app.label,
                 RESULT_TEXT,
                 align = TextAlign.Start,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(interactionSource = null, indication = null) { onOpen(app) }
+                    .onGloballyPositioned { bounds = it.boundsInRoot() }
+                    .pressShrink { onOpen(app, bounds) }
                     .padding(horizontal = 8.dp, vertical = 10.dp),
             )
         }

@@ -7,6 +7,14 @@ import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
@@ -110,9 +118,10 @@ fun HomeScreen(
         focusManager.clearFocus()
     }
 
-    fun open(app: SearchApp) {
+    val view = LocalView.current
+    fun open(app: SearchApp, from: androidx.compose.ui.geometry.Rect?) {
         closeSearch()
-        openSearchApp(context, app)
+        openSearchApp(context, app, view, from)
     }
 
     // Pressing Home always closes search and clears what was typed.
@@ -123,11 +132,18 @@ fun HomeScreen(
             .fillMaxSize()
             .background(Color.Black)
             .pointerInput(Unit) {
-                // Swipe up anywhere on the home screen = open the pop-up search.
+                // Swipe up anywhere = pop-up search. Swipe down anywhere = notification panel.
                 var dragged = 0f
                 detectVerticalDragGestures(
                     onDragStart = { dragged = 0f },
-                    onDragEnd = { if (dragged < -120.dp.toPx()) popupOpen = true },
+                    onDragEnd = {
+                        when {
+                            dragged < -120.dp.toPx() -> popupOpen = true
+                            dragged > 120.dp.toPx() -> if (!PhoneService.showNotifications()) {
+                                Toast.makeText(context, "Turn on Study You Bitch in Accessibility first", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
                 ) { _, dy -> dragged += dy }
             }
             .pointerInput(Unit) {
@@ -149,9 +165,14 @@ fun HomeScreen(
             AppRows(BOTTOM_BAR_APPS, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
         }
 
-        if (popupOpen) {
-            // Pop-up search: covers the current screen; Back or tapping empty space closes it.
-            BackHandler { closeSearch() }
+        if (popupOpen) BackHandler { closeSearch() }
+        // Pop-up search: covers the current screen; Back or tapping empty space closes it.
+        // Quick fade + small slide up when it opens, quick fade when it closes.
+        AnimatedVisibility(
+            visible = popupOpen,
+            enter = fadeIn(tween(150)) + slideInVertically(tween(180)) { it / 10 },
+            exit = fadeOut(tween(120)),
+        ) {
             Column(
                 Modifier
                     .fillMaxSize()
@@ -161,7 +182,7 @@ fun HomeScreen(
                     .imePadding()
                     .padding(16.dp)
             ) {
-                SearchResults(searchApps(allApps, popupQuery), ::open, Modifier.weight(1f))
+                SearchResults(searchApps(allApps, popupQuery), { app, from -> open(app, from) }, Modifier.weight(1f))
                 SearchField(popupQuery, { popupQuery = it }, autoFocus = true)
             }
         }
@@ -280,12 +301,7 @@ private fun ParentButton(
         parentName(p),
         22.sp,
         Modifier
-            .combinedClickable(
-                interactionSource = null,
-                indication = null,          // no tap ripple/animation
-                onClick = { onTap(p) },
-                onLongClick = { onLongPress(p) },
-            )
+            .pressShrink(onLongClick = { onLongPress(p) }) { onTap(p) } // shrinks a little when pressed
             .padding(horizontal = 12.dp, vertical = 12.dp),
     )
 }
@@ -303,7 +319,7 @@ private fun AppRows(packages: List<String>, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
         apps.chunked(5).forEach { row ->
             Row(Modifier.fillMaxWidth()) {
-                row.forEach { app -> AppCell(app) { openApp(context, app.packageName) } }
+                row.forEach { app -> AppCell(app) { view, from -> openApp(context, app.packageName, view, from) } }
                 repeat(5 - row.size) { Spacer(Modifier.weight(1f)) } // keep columns lined up
             }
         }
@@ -311,12 +327,15 @@ private fun AppRows(packages: List<String>, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RowScope.AppCell(app: LauncherApp, onClick: () -> Unit) {
+private fun RowScope.AppCell(app: LauncherApp, onClick: (android.view.View, androidx.compose.ui.geometry.Rect?) -> Unit) {
+    val view = LocalView.current
+    var bounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     Box(
         Modifier
             .weight(1f)
             .height(64.dp)
-            .clickable(interactionSource = null, indication = null, onClick = onClick),
+            .onGloballyPositioned { bounds = it.boundsInRoot() }
+            .pressShrink { onClick(view, bounds) },
         contentAlignment = Alignment.Center,
     ) {
         if (app.whiteLogo != null) {

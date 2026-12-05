@@ -60,10 +60,14 @@ fun loadApp(context: Context, packageName: String, sizePx: Int): LauncherApp? {
     return LauncherApp(packageName, activity.label.toString(), whiteLogo)
 }
 
-/** Opens an app instantly, with no opening animation. */
-fun openApp(context: Context, packageName: String) {
+/** Opens an app, zooming out of the tapped spot [from] (inside [view]). */
+fun openApp(
+    context: Context,
+    packageName: String,
+    view: android.view.View? = null,
+    from: androidx.compose.ui.geometry.Rect? = null,
+) {
     val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    val noAnimation = ActivityOptions.makeCustomAnimation(context, 0, 0).toBundle()
-    context.startActivity(intent, noAnimation)
+    context.startActivity(intent, openOptions(context, view, from))
 }

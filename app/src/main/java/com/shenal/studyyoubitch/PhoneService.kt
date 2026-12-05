@@ -224,5 +224,9 @@ class PhoneService : AccessibilityService() {
         /** Same as pressing the power button. Returns false if the service is off. */
         fun screenOff(): Boolean =
             instance?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) ?: false
+
+        /** Pulls down the notification panel, same as swiping down from the top edge. */
+        fun showNotifications(): Boolean =
+            instance?.performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS) ?: false
     }
 }
