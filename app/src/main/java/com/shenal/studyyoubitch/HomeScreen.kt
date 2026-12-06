@@ -59,6 +59,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -318,7 +321,17 @@ private fun ClockBlock() {
         val abbr = if (zone == "Asia/Colombo") "SLST" else t.format(DateTimeFormatter.ofPattern("zzz"))
         val label = "$country / $abbr"
         Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            WhiteText(t.format(big), 56.sp, weight = FontWeight.SemiBold)
+            // Big time with a small AM/PM beside it (12-hour phones only).
+            val amPm = if (is24) "" else if (t.hour < 12) " AM" else " PM"
+            BasicText(
+                buildAnnotatedString {
+                    append(t.format(big))
+                    withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium)) { append(amPm) }
+                },
+                maxLines = 1,
+                softWrap = false,
+                style = TextStyle(color = Color.White, fontFamily = Poppins, fontWeight = FontWeight.SemiBold, fontSize = 50.sp),
+            )
             WhiteText(t.format(date), 16.sp)
             WhiteText(label, 16.sp)
         }

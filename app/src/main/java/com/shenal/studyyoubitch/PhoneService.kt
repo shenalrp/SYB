@@ -121,15 +121,18 @@ class PhoneService : AccessibilityService() {
         val state = store.state()
         val inBlockedApp = inBlockedThing()
 
-        if (state is BlockState.InSession) {
+        if (state is BlockState.InSession || state is BlockState.InBreak) {
             quiz.hide()
             ui.hideBlock()
-            ui.showPill() // everywhere, until the session ends
+            ui.showPill(longTimer = state is BlockState.InBreak) // everywhere, until it ends
             startTicking()
         } else {
             ui.hidePill()
             if (inBlockedApp) {
-                ui.showBlock(state, onStart = ::startSession, onHome = ::goHome, onEmergency = ::startQuiz)
+                ui.showBlock(
+                    state, store.breaksLeft,
+                    onStart = ::startSession, onHome = ::goHome, onEmergency = ::startQuiz, onBreak = ::startBreak,
+                )
                 startTicking() // keeps the "Next window in" countdown live
             } else {
                 quiz.hide() // left the blocked app (e.g. pressed Home) mid-quiz
@@ -140,6 +143,12 @@ class PhoneService : AccessibilityService() {
 
     private fun startSession() {
         store.startSession()
+        refresh()
+    }
+
+    /** 30 free minutes. Not a session: no count, no lockout after. */
+    private fun startBreak() {
+        store.startBreak()
         refresh()
     }
 
@@ -171,6 +180,7 @@ class PhoneService : AccessibilityService() {
             val state = store.state(now)
             when {
                 state is BlockState.InSession -> ui.updatePill(state.endsAt - now)
+                state is BlockState.InBreak -> ui.updatePill(state.endsAt - now)
                 ui.isPillShowing -> sessionOver()                 // the session just ran out
                 state is BlockState.LockedOut -> ui.updateLockCountdown(state.until)
                 else -> refresh()                                 // e.g. lockout just ended

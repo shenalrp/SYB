@@ -33,11 +33,20 @@ class BlockerUi(private val context: Context) {
     private var startButton: TextView? = null
     private var homeButton: TextView? = null
     private var emergencyButton: TextView? = null
+    private var breakButton: TextView? = null
+    private var breakLine: TextView? = null
 
     val isBlockShowing get() = blockView != null
 
     /** Shows (or updates) the black block screen for [state]. */
-    fun showBlock(state: BlockState, onStart: () -> Unit, onHome: () -> Unit, onEmergency: () -> Unit) {
+    fun showBlock(
+        state: BlockState,
+        breaksLeft: Int,
+        onStart: () -> Unit,
+        onHome: () -> Unit,
+        onEmergency: () -> Unit,
+        onBreak: () -> Unit,
+    ) {
         if (blockView == null) createBlock()
         val now = System.currentTimeMillis()
         val max = BlockRules.SESSIONS_PER_DAY
@@ -66,8 +75,16 @@ class BlockerUi(private val context: Context) {
                 emergencyButton!!.visibility = View.VISIBLE
                 homeButton!!.text = "Go home"
             }
-            is BlockState.InSession -> { hideBlock(); return }
+            is BlockState.InSession, is BlockState.InBreak -> { hideBlock(); return }
         }
+        // Break button at the bottom: only while there are breaks left today.
+        breakButton!!.visibility = if (breaksLeft > 0) View.VISIBLE else View.GONE
+        breakLine!!.text = when (breaksLeft) {
+            0 -> "No breaks left today"
+            1 -> "1 break left today"
+            else -> "$breaksLeft breaks left today"
+        }
+        breakButton!!.setOnClickListener { onBreak() }
         startButton!!.setOnClickListener { onStart() }
         homeButton!!.setOnClickListener { onHome() }
         emergencyButton!!.setOnClickListener { onEmergency() }
@@ -100,17 +117,29 @@ class BlockerUi(private val context: Context) {
             background = outline()
             setPadding((28 * dp).toInt(), (10 * dp).toInt(), (28 * dp).toInt(), (10 * dp).toInt())
         }
+        breakButton = text(20f).apply {
+            text = "Take a 30-min break"
+            background = outline()
+            setPadding((28 * dp).toInt(), (10 * dp).toInt(), (28 * dp).toInt(), (10 * dp).toInt())
+        }
+        breakLine = text(15f).apply { setTextColor(Color.GRAY) }
+        fun grow() = LinearLayout.LayoutParams(1, 0, 1f) // stretchy empty space
         val view = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
+            gravity = Gravity.CENTER_HORIZONTAL
             setBackgroundColor(Color.BLACK)
             isClickable = true // swallow taps so nothing reaches the app underneath
-            addView(title); addView(line1); addView(line2)
             val wrap = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
             )
+            addView(View(context), grow())
+            addView(title); addView(line1); addView(line2)
             addView(spacer(32)); addView(startButton, wrap); addView(emergencyButton, wrap)
             addView(spacer(16)); addView(homeButton, wrap)
+            addView(View(context), grow())
+            // Bottom of the screen: the break option.
+            addView(breakButton, wrap); addView(breakLine, wrap)
+            addView(spacer(56))
         }
         wm.addView(view, WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -120,7 +149,7 @@ class BlockerUi(private val context: Context) {
             PixelFormat.OPAQUE,
         ))
         view.fadeIn() // quick fade-in instead of popping up
-        listOf(startButton, emergencyButton, homeButton).forEach { it?.shrinkWhenPressed() }
+        listOf(startButton, emergencyButton, homeButton, breakButton).forEach { it?.shrinkWhenPressed() }
         blockView = view
     }
 
@@ -131,9 +160,10 @@ class BlockerUi(private val context: Context) {
 
     val isPillShowing get() = pill != null
 
-    /** Shows the pill at the TOP RIGHT (every new session starts there). */
+    /** Shows the pill at the TOP RIGHT (every new session starts there).
+     *  [longTimer] = room for 2-digit minutes (a 30-minute break). */
     @SuppressLint("ClickableViewAccessibility")
-    fun showPill() {
+    fun showPill(longTimer: Boolean = false) {
         if (pill != null) return
         val view = TextView(context).apply {
             typeface = font
@@ -146,7 +176,7 @@ class BlockerUi(private val context: Context) {
         // grows or shrinks as the numbers change. Text stays centred inside it.
         view.gravity = Gravity.CENTER
         val widestDigit = ('0'..'9').maxOf { view.paint.measureText(it.toString()) }
-        val textWidth = widestDigit * 5 + view.paint.measureText(":.")
+        val textWidth = widestDigit * (if (longTimer) 6 else 5) + view.paint.measureText(":.")
         val pillWidth = (textWidth + view.paddingLeft + view.paddingRight + 4 * dp).toInt()
         val params = WindowManager.LayoutParams(
             pillWidth,
@@ -156,7 +186,7 @@ class BlockerUi(private val context: Context) {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = context.resources.displayMetrics.widthPixels - (150 * dp).toInt()
+            x = context.resources.displayMetrics.widthPixels - pillWidth - (16 * dp).toInt()
             y = (48 * dp).toInt()
         }
         // Drag it anywhere. There is deliberately no way to close it.

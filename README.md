@@ -7,7 +7,7 @@ Black and white, minimal, and built for one phone: a Samsung Galaxy S25 Ultra on
 
 ### Home screen
 - Pure black, two pages, white one-colour app logos and the Poppins font everywhere.
-- Two big clocks side by side: Canada (EST/EDT) on the left and Sri Lanka (SLST) on the right, each with its own date.
+- Two big clocks side by side: Canada (EST/EDT) on the left and Sri Lanka (SLST) on the right, each with its own date and AM/PM.
 - Page 1: the clocks, Mom and Dad call buttons (tap to call, long-press to pick the contact), a Whoop battery widget, a calendar widget, and 10 pinned apps.
 - Page 2: weather, Samsung Optimize, two birthday countdowns and screen time.
 - A bottom bar on both pages: Messages, Phone, Settings, Clock and Camera.
@@ -25,6 +25,7 @@ Black and white, minimal, and built for one phone: a Samsung Galaxy S25 Ultra on
   - after it ends, the app sends you home and you are **locked for 30 minutes**;
   - you get **20 sessions a day**, shared across all blocked apps, and the count resets at midnight.
 - Its state is saved, so restarting the app or rebooting the phone doesn't reset it.
+- **Breaks:** twice a day, **Take a 30-min break** (at the bottom of the block screen) unblocks everything for 30 minutes, for commutes or work breaks. Breaks don't count toward the 20 and have no lockout after them.
 - If a YouTube update breaks Shorts detection, it blocks all of YouTube instead and sends a notification.
 
 ### Emergency unlock
