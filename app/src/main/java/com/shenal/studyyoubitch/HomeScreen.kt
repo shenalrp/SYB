@@ -330,7 +330,7 @@ private fun ClockBlock() {
                 },
                 maxLines = 1,
                 softWrap = false,
-                style = TextStyle(color = Color.White, fontFamily = Poppins, fontWeight = FontWeight.SemiBold, fontSize = 50.sp),
+                style = TextStyle(color = Color.White, fontFamily = Poppins, fontWeight = FontWeight.SemiBold, fontSize = 47.sp),
             )
             WhiteText(t.format(date), 16.sp)
             WhiteText(label, 16.sp)
