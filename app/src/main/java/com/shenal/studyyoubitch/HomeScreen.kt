@@ -77,12 +77,9 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
-// Poppins everywhere (Shenal's choice, Dec 5; replaced Pirata One).
-val Poppins = FontFamily(
-    Font(R.font.poppins_regular, FontWeight.Normal),
-    Font(R.font.poppins_medium, FontWeight.Medium),
-    Font(R.font.poppins_semibold, FontWeight.SemiBold),
-)
+// Tinos everywhere (Shenal's choice, Dec 6): a free look-alike of Times New Roman,
+// which itself can't be shipped in a public app. Replaced Poppins.
+val AppFont = FontFamily(Font(R.font.tinos_regular, FontWeight.Normal))
 
 private val ICON_SIZE = 44.dp
 
@@ -99,7 +96,7 @@ fun WhiteText(
         modifier = modifier,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        style = TextStyle(color = Color.White, fontFamily = Poppins, fontWeight = weight, fontSize = size, textAlign = align),
+        style = TextStyle(color = Color.White, fontFamily = AppFont, fontWeight = weight, fontSize = size, textAlign = align),
     )
 }
 
@@ -326,11 +323,11 @@ private fun ClockBlock() {
             BasicText(
                 buildAnnotatedString {
                     append(t.format(big))
-                    withStyle(SpanStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium)) { append(amPm) }
+                    withStyle(SpanStyle(fontSize = 20.sp)) { append(amPm) }
                 },
                 maxLines = 1,
                 softWrap = false,
-                style = TextStyle(color = Color.White, fontFamily = Poppins, fontWeight = FontWeight.SemiBold, fontSize = 47.sp),
+                style = TextStyle(color = Color.White, fontFamily = AppFont, fontSize = 58.sp),
             )
             WhiteText(t.format(date), 16.sp)
             WhiteText(label, 16.sp)
@@ -354,7 +351,7 @@ private fun ParentButton(
 ) {
     WhiteText(
         parentName(p),
-        22.sp,
+        18.sp,
         Modifier
             .pressShrink(onLongClick = { onLongPress(p) }) { onTap(p) } // shrinks a little when pressed
             .padding(horizontal = 12.dp, vertical = 12.dp),
@@ -396,7 +393,7 @@ private fun RowScope.AppCell(app: LauncherApp, onClick: (android.view.View, andr
         if (app.whiteLogo != null) {
             Image(bitmap = app.whiteLogo, contentDescription = app.label, modifier = Modifier.size(ICON_SIZE))
         } else {
-            WhiteText(app.label, 14.sp)
+            WhiteText(app.label, 12.sp)
         }
     }
 }

@@ -6,7 +6,7 @@ Black and white, minimal, and built for one phone: a Samsung Galaxy S25 Ultra on
 ## What it does
 
 ### Home screen
-- Pure black, two pages, white one-colour app logos and the Poppins font everywhere.
+- Pure black, two pages, white one-colour app logos and the Tinos font (a free Times New Roman look-alike) everywhere.
 - Two big clocks side by side: Canada (EST/EDT) on the left and Sri Lanka (SLST) on the right, each with its own date and AM/PM.
 - Page 1: the clocks, Mom and Dad call buttons (tap to call, long-press to pick the contact), a Whoop battery widget, a calendar widget, and 10 pinned apps.
 - Page 2: weather, Samsung Optimize, two birthday countdowns and screen time.
@@ -48,4 +48,4 @@ Black and white, minimal, and built for one phone: a Samsung Galaxy S25 Ultra on
 The pinned apps and widgets are chosen for one specific phone, so on another phone some spots will be empty.
 
 ## Credits
-- Font: [Poppins](https://fonts.google.com/specimen/Poppins) by Indian Type Foundry, SIL Open Font License.
+- Font: [Tinos](https://fonts.google.com/specimen/Tinos) by Steve Matteson, SIL Open Font License.

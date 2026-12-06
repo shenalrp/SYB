@@ -99,7 +99,7 @@ fun WidgetMenu(ui: WidgetUi) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        WhiteText(slot.label, 28.sp, Modifier.padding(bottom = 24.dp))
+        WhiteText(slot.label, 22.sp, Modifier.padding(bottom = 24.dp))
         MenuItem("Taller") { ui.onResize(slot, +20) }
         MenuItem("Shorter") { ui.onResize(slot, -20) }
         MenuItem("Set up again") { ui.menuFor = null; ui.onAdd(slot) }
@@ -112,7 +112,7 @@ fun WidgetMenu(ui: WidgetUi) {
 private fun MenuItem(text: String, onClick: () -> Unit) {
     WhiteText(
         text,
-        22.sp,
+        18.sp,
         Modifier
             .clickable(interactionSource = null, indication = null, onClick = onClick)
             .padding(horizontal = 32.dp, vertical = 12.dp),
@@ -140,7 +140,7 @@ fun WidgetSpot(
                 .fillMaxWidth()
                 .clickable(interactionSource = null, indication = null) { ui.onAdd(slot) },
             contentAlignment = Alignment.Center,
-        ) { WhiteText("+ ${slot.label}", 16.sp) }
+        ) { WhiteText("+ ${slot.label}", 14.sp) }
         return
     }
     key(id) {

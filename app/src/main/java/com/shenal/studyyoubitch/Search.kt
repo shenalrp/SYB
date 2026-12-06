@@ -49,8 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // Text sizes for search (made smaller on Dec 4 at Shenal's request; were 24 and 26).
-private val SEARCH_TEXT = 18.sp
-private val RESULT_TEXT = 20.sp
+private val SEARCH_TEXT = 15.sp
+private val RESULT_TEXT = 17.sp
 
 /** Any app that has a home-screen icon. Only its name is shown in search (no icon). */
 data class SearchApp(val label: String, val component: ComponentName)
@@ -89,7 +89,7 @@ fun openSearchApp(
     launcherApps.startMainActivity(app.component, Process.myUserHandle(), null, openOptions(context, view, from))
 }
 
-/** The search box: white outline, white Poppins text. */
+/** The search box: white outline, white Tinos text. */
 @Composable
 fun SearchField(
     query: String,
@@ -109,7 +109,7 @@ fun SearchField(
         value = query,
         onValueChange = onQueryChange,
         singleLine = true,
-        textStyle = TextStyle(color = Color.White, fontFamily = Poppins, fontSize = SEARCH_TEXT),
+        textStyle = TextStyle(color = Color.White, fontFamily = AppFont, fontSize = SEARCH_TEXT),
         cursorBrush = SolidColor(Color.White),
         // "Done" only closes the keyboard. Nothing ever opens without a tap.
         keyboardOptions = KeyboardOptions(

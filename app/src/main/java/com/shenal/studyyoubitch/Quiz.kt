@@ -97,8 +97,8 @@ object QuestionBank {
  */
 class QuizUi(private val context: Context) {
     private val wm = context.getSystemService(WindowManager::class.java)
-    private val font = ResourcesCompat.getFont(context, R.font.poppins_semibold)
-    private val bodyFont = ResourcesCompat.getFont(context, R.font.poppins_regular)
+    private val font = ResourcesCompat.getFont(context, R.font.tinos_regular)
+    private val bodyFont = ResourcesCompat.getFont(context, R.font.tinos_regular)
     private val dp = context.resources.displayMetrics.density
     private val handler = Handler(Looper.getMainLooper())
 
@@ -164,15 +164,15 @@ class QuizUi(private val context: Context) {
         root?.scrollTo(0, 0)
         val q = questions[index]
 
-        b.addView(fancy("Emergency unlock", 28f))
-        b.addView(plain("Question ${index + 1} of ${questions.size}   ·   need ${QuestionBank.NEEDED} right", 15f, Color.GRAY))
-        b.addView(plain(q.topic, 15f, Color.GRAY))
+        b.addView(fancy("Emergency unlock", 23f))
+        b.addView(plain("Question ${index + 1} of ${questions.size}   ·   need ${QuestionBank.NEEDED} right", 13f, Color.GRAY))
+        b.addView(plain(q.topic, 13f, Color.GRAY))
         b.addView(spacer(20))
-        b.addView(plain(q.text, 22f, Color.WHITE).apply { gravity = Gravity.START }, fullWidth())
+        b.addView(plain(q.text, 18f, Color.WHITE).apply { gravity = Gravity.START }, fullWidth())
         b.addView(spacer(20))
 
         val buttons = q.options.mapIndexed { i, option ->
-            plain("${'A' + i}     $option", 19f, Color.WHITE).apply {
+            plain("${'A' + i}     $option", 16f, Color.WHITE).apply {
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 background = box(filled = false)
                 setPadding((18 * dp).toInt(), (14 * dp).toInt(), (18 * dp).toInt(), (14 * dp).toInt())
@@ -185,7 +185,7 @@ class QuizUi(private val context: Context) {
         }
 
         b.addView(spacer(16))
-        b.addView(fancy("Cancel", 20f).apply { setOnClickListener { onCancel() } })
+        b.addView(fancy("Cancel", 16f).apply { setOnClickListener { onCancel() } })
         b.fadeIn(120) // each new question fades in
     }
 
@@ -212,14 +212,14 @@ class QuizUi(private val context: Context) {
         root?.scrollTo(0, 0)
         b.addView(spacer(120))
         b.fadeIn(120)
-        b.addView(fancy("$right of ${questions.size} right", 34f))
+        b.addView(fancy("$right of ${questions.size} right", 28f))
         if (right >= QuestionBank.NEEDED) {
-            b.addView(plain("Unlocked for 5 minutes", 20f, Color.WHITE))
+            b.addView(plain("Unlocked for 5 minutes", 16f, Color.WHITE))
             handler.postDelayed({ onPass() }, 1200)
         } else {
-            b.addView(plain("You need ${QuestionBank.NEEDED}. Here's a new set.", 20f, Color.WHITE))
+            b.addView(plain("You need ${QuestionBank.NEEDED}. Here's a new set.", 16f, Color.WHITE))
             b.addView(spacer(32))
-            b.addView(fancy("Try again", 26f).apply {
+            b.addView(fancy("Try again", 21f).apply {
                 background = box(filled = false, round = true)
                 setPadding((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), (12 * dp).toInt())
                 setOnClickListener { newSet() }
@@ -228,13 +228,13 @@ class QuizUi(private val context: Context) {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT,
             ))
             b.addView(spacer(16))
-            b.addView(fancy("Cancel", 20f).apply { setOnClickListener { onCancel() } })
+            b.addView(fancy("Cancel", 16f).apply { setOnClickListener { onCancel() } })
         }
     }
 
     // ---------------- helpers ----------------
 
-    /** Poppins SemiBold, for titles and buttons. */
+    /** Tinos, for titles and buttons. */
     private fun fancy(s: String, size: Float) = TextView(context).apply {
         text = s
         typeface = font
@@ -244,7 +244,7 @@ class QuizUi(private val context: Context) {
         setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
     }
 
-    /** Poppins Regular for the questions (symbols it lacks, like ∫, fall back automatically). */
+    /** Tinos for the questions (symbols it lacks fall back automatically). */
     private fun plain(s: String, size: Float, color: Int) = TextView(context).apply {
         text = s
         typeface = bodyFont

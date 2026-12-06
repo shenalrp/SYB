@@ -21,7 +21,7 @@ import androidx.core.content.res.ResourcesCompat
  */
 class BlockerUi(private val context: Context) {
     private val wm = context.getSystemService(WindowManager::class.java)
-    private val font = ResourcesCompat.getFont(context, R.font.poppins_medium)
+    private val font = ResourcesCompat.getFont(context, R.font.tinos_regular)
     private val dp = context.resources.displayMetrics.density
 
     // ---------------- Block screen ----------------
@@ -103,26 +103,26 @@ class BlockerUi(private val context: Context) {
             gravity = Gravity.CENTER
             setPadding(0, (8 * dp).toInt(), 0, (8 * dp).toInt())
         }
-        title = text(32f)
-        line1 = text(22f)
-        line2 = text(18f)
-        startButton = text(26f).apply {
+        title = text(26f)
+        line1 = text(18f)
+        line2 = text(15f)
+        startButton = text(21f).apply {
             text = "Start Session"
             background = outline()
             setPadding((32 * dp).toInt(), (12 * dp).toInt(), (32 * dp).toInt(), (12 * dp).toInt())
         }
-        homeButton = text(20f)
-        emergencyButton = text(22f).apply {
+        homeButton = text(16f)
+        emergencyButton = text(18f).apply {
             text = "Emergency unlock"
             background = outline()
             setPadding((28 * dp).toInt(), (10 * dp).toInt(), (28 * dp).toInt(), (10 * dp).toInt())
         }
-        breakButton = text(20f).apply {
+        breakButton = text(16f).apply {
             text = "Take a 30-min break"
             background = outline()
             setPadding((28 * dp).toInt(), (10 * dp).toInt(), (28 * dp).toInt(), (10 * dp).toInt())
         }
-        breakLine = text(15f).apply { setTextColor(Color.GRAY) }
+        breakLine = text(13f).apply { setTextColor(Color.GRAY) }
         fun grow() = LinearLayout.LayoutParams(1, 0, 1f) // stretchy empty space
         val view = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -168,7 +168,7 @@ class BlockerUi(private val context: Context) {
         val view = TextView(context).apply {
             typeface = font
             setTextColor(Color.WHITE)
-            textSize = 18f
+            textSize = 16f
             background = outline()
             setPadding((16 * dp).toInt(), (6 * dp).toInt(), (16 * dp).toInt(), (6 * dp).toInt())
         }
