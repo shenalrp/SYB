@@ -9,6 +9,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animate
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -133,17 +136,37 @@ fun HomeScreen(
 
     // Swiping further left than screen 1 (finger moving right) opens Claude.
     // The pager can't scroll any further there, so the leftover drag comes to us.
+    // The home screen follows the finger to the right (Claude "lives" on the left), then
+    // Claude slides in from the left and pushes home off to the right.
     val pullNeeded = with(LocalDensity.current) { 100.dp.toPx() }
-    val openClaudePastScreenOne = remember(pager) {
+    var claudeShift by remember { mutableFloatStateOf(0f) } // how far home is pushed right
+    val openClaudePastScreenOne = remember(pager, view) {
         object : NestedScrollConnection {
-            var pulled = 0f
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                // Dragging back left while pulled: undo the pull before the pager moves.
+                if (claudeShift > 0f && available.x < 0f) {
+                    val used = maxOf(available.x, -claudeShift * 2)
+                    claudeShift = (claudeShift + used / 2).coerceAtLeast(0f)
+                    return Offset(used, 0f)
+                }
+                return Offset.Zero
+            }
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (pager.currentPage == 0 && available.x > 0f) pulled += available.x
+                if (pager.currentPage == 0 && available.x > 0f) {
+                    claudeShift += available.x / 2 // half speed, so it feels like pulling
+                    return Offset(available.x, 0f)
+                }
                 return Offset.Zero
             }
             override suspend fun onPreFling(available: Velocity): Velocity {
-                if (pulled > pullNeeded) openClaude(context)
-                pulled = 0f
+                if (claudeShift == 0f) return Velocity.Zero
+                if (claudeShift * 2 > pullNeeded) {
+                    openClaude(context, view)
+                    delay(600)
+                    claudeShift = 0f // ready for when you come back home
+                } else {
+                    animate(claudeShift, 0f, animationSpec = tween(150)) { v, _ -> claudeShift = v }
+                }
                 return Velocity.Zero
             }
         }
@@ -181,6 +204,7 @@ fun HomeScreen(
         Column(
             Modifier
                 .fillMaxSize()
+                .graphicsLayer { translationX = claudeShift }
                 .systemBarsPadding()
         ) {
             HorizontalPager(
@@ -224,17 +248,18 @@ fun HomeScreen(
     }
 }
 
-/** Opens Claude, sliding in from the left (it lives "to the left" of screen 1). */
-private fun openClaude(context: Context) {
+/** Opens Claude sliding in from the left, pushing the home screen off to the right.
+ *  (The slide files must live in this app: Android ignores ones from elsewhere.) */
+private fun openClaude(context: Context, view: android.view.View? = null) {
     val intent = context.packageManager.getLaunchIntentForPackage("com.anthropic.claude") ?: run {
         Toast.makeText(context, "Claude isn't installed", Toast.LENGTH_SHORT).show()
         return
     }
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    val slide = android.app.ActivityOptions.makeCustomAnimation(
-        context, android.R.anim.slide_in_left, android.R.anim.slide_out_right,
-    )
-    context.startActivity(intent, slide.toBundle())
+    // Grow Claude out of a thin strip along the LEFT edge of the screen.
+    val v = view ?: run { context.startActivity(intent); return }
+    val fromLeftEdge = android.app.ActivityOptions.makeScaleUpAnimation(v, 0, 0, 1, v.height)
+    context.startActivity(intent, fromLeftEdge.toBundle())
 }
 
 /** Turns the screen off. If the service isn't switched on yet, takes Shenal to the switch. */
