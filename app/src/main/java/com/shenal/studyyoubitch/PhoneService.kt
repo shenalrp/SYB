@@ -121,11 +121,17 @@ class PhoneService : AccessibilityService() {
         val state = store.state()
         val inBlockedApp = inBlockedThing()
 
-        if (state is BlockState.InSession || state is BlockState.InBreak) {
+        if (state is BlockState.InSession) {
             quiz.hide()
             ui.hideBlock()
-            ui.showPill(longTimer = state is BlockState.InBreak) // everywhere, until it ends
+            ui.showPill() // everywhere, until the session ends
             startTicking()
+        } else if (state is BlockState.InBreak) {
+            // Break: no pill (Shenal's choice, Dec 6). Notifications at 5 and 1 minute left instead.
+            quiz.hide()
+            ui.hideBlock()
+            ui.hidePill()
+            scheduleBreakAlerts(state.endsAt)
         } else {
             ui.hidePill()
             if (inBlockedApp) {
@@ -180,7 +186,7 @@ class PhoneService : AccessibilityService() {
             val state = store.state(now)
             when {
                 state is BlockState.InSession -> ui.updatePill(state.endsAt - now)
-                state is BlockState.InBreak -> ui.updatePill(state.endsAt - now)
+                state is BlockState.InBreak -> {}                 // breaks have no pill
                 ui.isPillShowing -> sessionOver()                 // the session just ran out
                 state is BlockState.LockedOut -> ui.updateLockCountdown(state.until)
                 else -> refresh()                                 // e.g. lockout just ended
@@ -194,6 +200,43 @@ class PhoneService : AccessibilityService() {
         if (ticking) return
         ticking = true
         handler.post(tick)
+    }
+
+    // ---- Break alerts: "5 minutes left", "1 minute left", then back to normal ----
+
+    private val fiveMinAlert = Runnable { breakNotice("5 minutes of your break left") }
+    private val oneMinAlert = Runnable { breakNotice("1 minute of your break left") }
+    private val breakEnd = Runnable {
+        if (inBlockedThing()) {            // break over while in a blocked app: back home
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            contentBlocked = false
+        }
+        refresh()
+    }
+
+    /** Sets the timers for a break ending at [endsAt]. Safe to call again (e.g. after a reboot). */
+    private fun scheduleBreakAlerts(endsAt: Long) {
+        listOf(fiveMinAlert, oneMinAlert, breakEnd).forEach(handler::removeCallbacks)
+        val now = System.currentTimeMillis()
+        fun at(time: Long, r: Runnable) { if (time > now) handler.postDelayed(r, time - now) }
+        at(endsAt - 5 * 60_000, fiveMinAlert)
+        at(endsAt - 60_000, oneMinAlert)
+        handler.postDelayed(breakEnd, (endsAt - now).coerceAtLeast(0) + 200)
+    }
+
+    private fun breakNotice(text: String) {
+        val nm = getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(
+            android.app.NotificationChannel("breaks", "Break reminders", android.app.NotificationManager.IMPORTANCE_HIGH)
+        )
+        val n = androidx.core.app.NotificationCompat.Builder(this, "breaks")
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("Break")
+            .setContentText(text)
+            .setAutoCancel(true)
+            .setTimeoutAfter(60_000)
+            .build()
+        try { nm.notify(BREAK_NOTIFICATION_ID, n) } catch (e: SecurityException) { }
     }
 
     /** Time's up: kick out to the home screen if a blocked app is open; 30-minute lockout starts. */
@@ -226,6 +269,7 @@ class PhoneService : AccessibilityService() {
     }
 
     companion object {
+        private const val BREAK_NOTIFICATION_ID = 8
         private var instance: PhoneService? = null
 
         /** True if Shenal has switched the service on. */

@@ -25,7 +25,7 @@ Black and white, minimal, and built for one phone: a Samsung Galaxy S25 Ultra on
   - after it ends, the app sends you home and you are **locked for 30 minutes**;
   - you get **20 sessions a day**, shared across all blocked apps, and the count resets at midnight.
 - Its state is saved, so restarting the app or rebooting the phone doesn't reset it.
-- **Breaks:** twice a day, **Take a 30-min break** (at the bottom of the block screen) unblocks everything for 30 minutes, for commutes or work breaks. Breaks don't count toward the 20 and have no lockout after them.
+- **Breaks:** twice a day, **Take a 30-min break** (at the bottom of the block screen) unblocks everything for 30 minutes, for commutes or work breaks. There's no timer pill during a break; instead you get a notification at 5 minutes left and 1 minute left. Breaks don't count toward the 20 and have no lockout after them.
 - If a YouTube update breaks Shorts detection, it blocks all of YouTube instead and sends a notification.
 
 ### Emergency unlock
