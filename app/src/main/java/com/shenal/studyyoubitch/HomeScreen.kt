@@ -115,6 +115,8 @@ fun HomeScreen(
     val pager = rememberPagerState(pageCount = { 2 })
     var popupOpen by remember { mutableStateOf(false) }  // swipe-up search
     var popupQuery by remember { mutableStateOf("") }
+    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
 
     fun closeSearch() {
         widgets.menuFor = null
@@ -210,8 +212,11 @@ fun HomeScreen(
                     .imePadding()
                     .padding(16.dp)
             ) {
-                SearchResults(searchApps(allApps, popupQuery), { app, from -> open(app, from) }, ::closeSearch, Modifier.weight(1f))
-                SearchField(popupQuery, { popupQuery = it }, autoFocus = true)
+                SearchResults(searchApps(allApps, popupQuery), { app, from -> open(app, from) }, ::closeSearch,
+                    onShowKeyboard = { searchFocus.requestFocus(); keyboard?.show() },
+                    modifier = Modifier.weight(1f),
+                )
+                SearchField(popupQuery, { popupQuery = it }, autoFocus = true, focus = searchFocus)
             }
         }
 

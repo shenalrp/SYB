@@ -96,8 +96,8 @@ fun SearchField(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     autoFocus: Boolean = false,
+    focus: FocusRequester = remember { FocusRequester() },
 ) {
-    val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     if (autoFocus) {
         LaunchedEffect(Unit) {
@@ -157,6 +157,8 @@ fun Modifier.onAnyVerticalDrag(onDrag: (down: Boolean) -> Unit): Modifier = poin
  * First scroll puts the keyboard away (what you typed stays).
  * Scrolling DOWN again, with the keyboard already gone, closes search (back to home),
  * unless the list still has names above to scroll back to.
+ * Scrolling UP with the keyboard gone brings the keyboard back (unless there are more
+ * names below to scroll to first).
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -164,12 +166,14 @@ fun SearchResults(
     results: List<SearchApp>,
     onOpen: (SearchApp, androidx.compose.ui.geometry.Rect?) -> Unit,
     onClose: () -> Unit,
+    onShowKeyboard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     val list = rememberLazyListState()
     val keyboardUp by rememberUpdatedState(WindowInsets.isImeVisible)
     val close by rememberUpdatedState(onClose)
+    val showKeyboard by rememberUpdatedState(onShowKeyboard)
     LazyColumn(
         state = list,
         modifier = modifier
@@ -178,6 +182,7 @@ fun SearchResults(
                 when {
                     keyboardUp -> focusManager.clearFocus()
                     down && !list.canScrollBackward -> close()
+                    !down && !list.canScrollForward -> showKeyboard()
                 }
             },
         verticalArrangement = Arrangement.Bottom,
